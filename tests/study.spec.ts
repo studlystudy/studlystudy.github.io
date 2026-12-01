@@ -22,6 +22,7 @@ test("import, submit and retain proficiency after reload", async ({ page }) => {
   });
   await page.getByRole("button", { name: "Import questions" }).click();
   await page.getByRole("link", { name: /Study Test pool/ }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
   await page.getByLabel("Your answer").fill("Earth");
   await expect(page.getByText("100% credit")).toHaveCount(0);
   await page.getByRole("button", { name: "Submit answer" }).click();
@@ -66,6 +67,7 @@ test("append rejects conflicting IDs and replace updates the pool", async ({
   await page.getByLabel("Import mode").selectOption("true");
   await upload("replacement");
   await page.getByRole("link", { name: /Life Sciences.*1 question/ }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
   await expect(
     page.getByRole("heading", { name: "A new prompt" }),
   ).toBeVisible();
@@ -75,6 +77,7 @@ test("defer unknown answers until the report and remember feedback preference", 
   page,
 }) => {
   await page.goto("/#/study/2");
+  await page.getByRole("button", { name: "Start session" }).click();
   const toggle = page.getByRole("switch", {
     name: "Show correct answer after each question",
   });
@@ -95,6 +98,7 @@ test("defer unknown answers until the report and remember feedback preference", 
   await expect(page.getByText("0% credit", { exact: true })).toHaveCount(4);
   await page.getByRole("button", { name: "Study again" }).click();
   await page.reload();
+  await page.getByRole("button", { name: "Start session" }).click();
   await expect(toggle).not.toBeChecked();
   await toggle.check();
   await page.getByRole("button", { name: "I don't know" }).click();
@@ -137,32 +141,99 @@ test("manage a card and round-trip the pool download", async ({ page }) => {
   await expect(card).toHaveCount(0);
   await page.goto("/#/import");
   await page.getByLabel("Pool name").fill("Restored pool");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: download.suggestedFilename(),
-      mimeType: "application/json",
-      buffer: contents,
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: download.suggestedFilename(),
+    mimeType: "application/json",
+    buffer: contents,
+  });
   await page.getByRole("button", { name: "Import questions" }).click();
   await expect(
     page.getByRole("link", { name: /Study Restored pool, 5 questions/ }),
   ).toBeVisible();
 });
 
-test("import fields stay inside the card on narrow phones", async ({ page }) => {
+test("import fields stay inside the card on narrow phones", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/#/import");
   const form = page.locator(".import-form");
   await expect(form.getByLabel("Destination pool")).toBeVisible();
-  const fits = () => form.evaluate(el => {
-    const bounds = el.getBoundingClientRect();
-    const contentRight = bounds.right - parseFloat(getComputedStyle(el).paddingRight);
-    return [...el.querySelectorAll("input, select, section, a")].every(child =>
-      child.getBoundingClientRect().right <= contentRight + 1
-    ) && el.scrollWidth <= el.clientWidth;
-  });
+  const fits = () =>
+    form.evaluate((el) => {
+      const bounds = el.getBoundingClientRect();
+      const contentRight =
+        bounds.right - parseFloat(getComputedStyle(el).paddingRight);
+      return (
+        [...el.querySelectorAll("input, select, section, a")].every(
+          (child) => child.getBoundingClientRect().right <= contentRight + 1,
+        ) && el.scrollWidth <= el.clientWidth
+      );
+    });
   expect(await fits()).toBe(true);
-  await form.getByLabel("Destination pool").selectOption({ label: "Life Sciences" });
+  await form
+    .getByLabel("Destination pool")
+    .selectOption({ label: "Life Sciences" });
   expect(await fits()).toBe(true);
+});
+
+test("a timed session highlights slow questions and reports only submitted answers at expiry", async ({
+  page,
+}) => {
+  await page.goto("/#/study/2");
+  await page.clock.install();
+  await page.getByLabel("Set a session timer").check();
+  await page.getByLabel("Time limit (minutes)").fill("1");
+  await page.getByRole("button", { name: "Start session" }).click();
+  await page.clock.fastForward(16000);
+  await expect(page.getByText(/Over target/)).toBeVisible();
+  await page.getByRole("button", { name: "I don't know" }).click();
+  await page.getByRole("button", { name: "Next question" }).click();
+  await page.clock.fastForward(45000);
+  await expect(page.getByText("Time limit reached.")).toBeVisible();
+  await expect(page.getByText(/1 of 4 answered/)).toBeVisible();
+});
+
+test("finish a ten-question sample from a larger pool", async ({ page }) => {
+  await page.goto("/#/import");
+  const questions = Array.from({ length: 51 }, (_, i) => ({
+    id: String(i),
+    prompt: "Sample card " + i,
+    type: "text",
+    answers: ["yes"],
+  }));
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "sample.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ name: "Sample test", questions })),
+    });
+  await page.getByRole("button", { name: "Import questions" }).click();
+  await page.getByRole("link", { name: /Study Sample test/ }).click();
+  const size = page.getByLabel("Session size");
+  await expect(size.locator("option")).toHaveText([
+    "10 questions",
+    "20 questions",
+    "50 questions",
+    "Full pool (51)",
+  ]);
+  await size.selectOption("10");
+  await page.getByRole("button", { name: "Start session" }).click();
+  const prompts = new Set<string>();
+  for (let i = 1; i <= 10; i++) {
+    await expect(
+      page.getByText("QUESTION " + i + " OF 10", { exact: true }),
+    ).toBeVisible();
+    prompts.add(await page.locator(".study h2").innerText());
+    await page.getByRole("button", { name: "I don't know" }).click();
+    await page
+      .getByRole("button", {
+        name: i === 10 ? "Finish session" : "Next question",
+      })
+      .click();
+  }
+  expect(prompts.size).toBe(10);
+  await expect(page.getByText(/10 of 10 answered/)).toBeVisible();
+  await expect(page.locator(".report li")).toHaveCount(10);
 });

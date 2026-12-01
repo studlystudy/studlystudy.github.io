@@ -35,3 +35,5 @@ The independent [SecurityX CAS-005 practice pool](examples/comptia-securityx-cas
 Open **Settings** on a pool to search its questions, add or edit a card, delete a question, or export the pool as importable JSON. Edits preserve question IDs. Deleting a question retains historical attempts and field scores. Exports contain the pool name and question definitions.
 
 During practice, **I don't know** records zero credit. The **Show correct answer after each question** switch controls immediate feedback and is remembered on the device. Completing a session shows a report with every response, full-credit answer, and score.
+
+At session setup, choose the full pool or a sample of 10, 20, or 50 distinct questions when available. An optional time limit covers answering and reviewing feedback. The card timer flags questions that exceed the session time limit divided by its question count. At expiry the report includes submitted answers, and unanswered questions do not affect proficiency.

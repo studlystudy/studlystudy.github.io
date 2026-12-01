@@ -1,6 +1,6 @@
 import { PoolSettings } from "./PoolSettings";
 import { examples } from "./examples";
-import { useState, useRef, type FormEvent } from "react";
+import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
   HashRouter,
   Link,
@@ -315,7 +315,100 @@ interface SessionAnswer {
   unknown: boolean;
   score: number;
 }
-function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
+interface SessionConfig {
+  count: number;
+  started: number;
+  duration: number;
+}
+type StudyProps = { pool: Pool; attempts: Attempt[] };
+function clockText(milliseconds: number) {
+  const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+function SessionSetup({ pool, attempts }: StudyProps) {
+  const total = pool.questions.length;
+  const [count, setCount] = useState(Math.min(10, total));
+  const [timed, setTimed] = useState(false);
+  const [minutes, setMinutes] = useState("10");
+  const [config, setConfig] = useState<SessionConfig | null>(null);
+  if (config)
+    return (
+      <Session
+        pool={pool}
+        attempts={attempts}
+        config={config}
+        onRestart={() => setConfig(null)}
+      />
+    );
+  return (
+    <>
+      <Link to="/" className="back">
+        ‹ Your pools
+      </Link>
+      <h1>{pool.name}</h1>
+      <form
+        className="panel form session-setup"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setConfig({
+            count,
+            started: Date.now(),
+            duration: timed ? Number(minutes) * 60000 : 0,
+          });
+        }}
+      >
+        <h2>Set up your session</h2>
+        <label>
+          Session size
+          <select
+            value={count}
+            onChange={(e) => setCount(Number(e.target.value))}
+          >
+            {[10, 20, 50]
+              .filter((n) => n < total)
+              .map((n) => (
+                <option key={n} value={n}>
+                  {n} questions
+                </option>
+              ))}
+            <option value={total}>Full pool ({total})</option>
+          </select>
+        </label>
+        <label className="timer-toggle">
+          <input
+            type="checkbox"
+            checked={timed}
+            onChange={(e) => setTimed(e.target.checked)}
+          />
+          Set a session timer
+        </label>
+        {timed && (
+          <label>
+            Time limit (minutes)
+            <input
+              type="number"
+              min="1"
+              step="1"
+              required
+              value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+            />
+          </label>
+        )}
+        <Button>
+          <Play size={16} />
+          Start session
+        </Button>
+      </form>
+    </>
+  );
+}
+function Session({
+  pool,
+  attempts,
+  config,
+  onRestart,
+}: StudyProps & { config: SessionConfig; onRestart: () => void }) {
   const [adaptive, setAdaptive] = useState(
     () => localStorage.getItem("adaptive") === "true",
   );
@@ -333,6 +426,24 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
   );
   const [report, setReport] = useState<SessionAnswer[]>([]);
   const lock = useRef(false);
+  const [now, setNow] = useState(config.started);
+  const [cardStart, setCardStart] = useState(config.started);
+  const [answeredAt, setAnsweredAt] = useState<number>();
+  const deadline = config.started + config.duration;
+  const remaining = Math.max(0, deadline - now);
+  const elapsed = Math.max(0, (answeredAt ?? now) - cardStart);
+  const pace = config.duration / config.count;
+  const expired = config.duration > 0 && remaining === 0;
+  useEffect(() => {
+    if (!config.duration || done || expired) return;
+    const tick = () => setNow(Date.now());
+    const timer = window.setInterval(tick, 250);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [config.duration, done, expired]);
   async function submit(unknown: boolean) {
     if (
       lock.current ||
@@ -340,6 +451,11 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
       result !== undefined
     )
       return;
+    const submittedAt = Date.now();
+    if (config.duration && submittedAt >= deadline) {
+      setNow(submittedAt);
+      return;
+    }
     lock.current = true;
     setSaving(true);
     setError("");
@@ -359,6 +475,7 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
         ...entries,
         { question: q, response: unknown ? [] : selected, unknown, score },
       ]);
+      setAnsweredAt(submittedAt);
       setResult(score);
     } catch {
       setError("Could not save your answer. Please retry.");
@@ -367,17 +484,18 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
       setSaving(false);
     }
   }
-  function next(restart = false) {
-    if (restart) setReport([]);
-    const available = restart
-      ? pool.questions
-      : pool.questions.filter((x) => !seen.includes(x.id));
-    if (!available.length) {
+  function next() {
+    if (seen.length >= config.count) {
       setDone(true);
       return;
     }
+    const available = pool.questions.filter((x) => !seen.includes(x.id));
+    const started = Date.now();
+    setNow(started);
+    setCardStart(started);
+    setAnsweredAt(undefined);
     const item = draw(available, attempts, adaptive);
-    setSeen(restart ? [item.id] : [...seen, item.id]);
+    setSeen([...seen, item.id]);
     setQ(item);
     setSelected([]);
     setResult(undefined);
@@ -389,15 +507,24 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
         ‹ Your pools
       </Link>
       <h1>{pool.name}</h1>
-      {done ? (
+      {done || (expired && !saving) ? (
         <div className="panel">
           <h2>Session complete</h2>
+          {expired && <p>Time limit reached.</p>}
+          {error && <p role="alert">{error}</p>}
           <p>
-            {report.length} answered ·{" "}
-            {Math.round(
-              (100 * report.reduce((n, a) => n + a.score, 0)) / report.length,
+            {report.length} of {config.count} answered
+            {report.length > 0 && (
+              <>
+                {" "}
+                ·{" "}
+                {Math.round(
+                  (100 * report.reduce((n, a) => n + a.score, 0)) /
+                    report.length,
+                )}
+                % average credit
+              </>
             )}
-            % average credit
           </p>
           <ol className="report">
             {report.map(({ question, response, unknown, score }, index) => (
@@ -415,7 +542,7 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
               </li>
             ))}
           </ol>
-          <Button onClick={() => next(true)}>Study again</Button>
+          <Button onClick={onRestart}>Study again</Button>
         </div>
       ) : (
         <>
@@ -455,8 +582,27 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
             }}
             className="panel study"
           >
+            {config.duration > 0 && (
+              <div className="session-clock">
+                <div>
+                  Session remaining{" "}
+                  <strong>
+                    {clockText(Math.ceil(remaining / 1000) * 1000)}
+                  </strong>
+                </div>
+                <progress
+                  aria-label="Session time remaining"
+                  value={remaining}
+                  max={config.duration}
+                />
+                <div className={elapsed > pace ? "over-pace" : ""}>
+                  Time on question <strong>{clockText(elapsed)}</strong> ·{" "}
+                  {elapsed > pace ? "Over target" : "Target"} {clockText(pace)}
+                </div>
+              </div>
+            )}
             <small>
-              QUESTION {seen.length} OF {pool.questions.length}
+              QUESTION {seen.length} OF {config.count}
             </small>
             <div className="tags">
               {q.fields.map((f) => (
@@ -536,7 +682,7 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
                   </p>
                 )}
                 <Button type="button" onClick={() => next()}>
-                  {seen.length === pool.questions.length
+                  {seen.length === config.count
                     ? "Finish session"
                     : "Next question"}
                 </Button>
@@ -561,7 +707,7 @@ function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
       </p>
     );
   return pool ? (
-    <Session
+    <SessionSetup
       key={JSON.stringify([id, pool.questions])}
       pool={pool}
       attempts={attempts.filter((a) => a.pool === id)}

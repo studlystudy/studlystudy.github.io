@@ -608,3 +608,38 @@ input {
   padding: 16px 0;
   overflow-wrap: anywhere;
 }
+.session-setup .timer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.session-clock {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.session-clock progress {
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  background: #e7e2f0;
+  border-radius: 1rem;
+  overflow: hidden;
+  direction: ltr;
+}
+.session-clock progress::-webkit-progress-bar {
+  background: #e7e2f0;
+}
+.session-clock progress::-webkit-progress-value {
+  background: #6844db;
+}
+.session-clock progress::-moz-progress-bar {
+  background: #6844db;
+}
+.session-clock .over-pace {
+  color: #9a380e;
+  font-weight: 600;
+}
