@@ -1,0 +1,1394 @@
+{
+  "name": "CompTIA SecurityX CAS-005 · Independent practice",
+  "questions": [
+    {
+      "id": "cas005-1.1-01",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.1",
+        "Governance"
+      ],
+      "prompt": "A bank's policy requires encryption of portable backups. Different teams keep choosing incompatible ciphers. Which document should specify approved algorithms and minimum key sizes across the bank?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "A statement of risk appetite",
+          "credit": 0
+        },
+        {
+          "text": "An enterprise encryption standard",
+          "credit": 1
+        },
+        {
+          "text": "A data owner's exception request",
+          "credit": 0
+        },
+        {
+          "text": "A backup operator's recovery procedure",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-1.1-02",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.1",
+        "Exceptions"
+      ],
+      "prompt": "A legacy payroll service cannot meet a new authentication standard before quarter end. Which TWO records give the exception board a defensible basis for a temporary waiver?",
+      "type": "select",
+      "options": [
+        "Residual exposure after compensating controls",
+        "A permanent exclusion from access reviews",
+        "The accountable owner and expiration date",
+        "An average uptime figure for unrelated systems",
+        "A list of employees who wrote the standard"
+      ],
+      "correct": [
+        "The accountable owner and expiration date",
+        "Residual exposure after compensating controls"
+      ]
+    },
+    {
+      "id": "cas005-1.2-01",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.2",
+        "Quantitative risk"
+      ],
+      "prompt": "Loss from a single outage is estimated at $240,000. It occurs once every four years on average. A $20,000 annual control halves its frequency. After paying for the control, how many dollars of expected annual savings remain? Enter digits only.",
+      "type": "text",
+      "answers": [
+        "10000"
+      ]
+    },
+    {
+      "id": "cas005-1.2-02",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.2",
+        "Business impact"
+      ],
+      "prompt": "Two services share a recovery team. Payroll can tolerate eight hours offline. Dispatch must return in one hour but depends on a directory service with a four-hour restore target. What should the architect address first?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Move payroll to the front of the restore queue",
+          "credit": 0
+        },
+        {
+          "text": "Set the directory's data-loss target to one hour",
+          "credit": 0
+        },
+        {
+          "text": "Increase dispatch backup frequency to hourly",
+          "credit": 0
+        },
+        {
+          "text": "Align directory recovery with the dispatch dependency",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-1.2-03",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.2",
+        "Supplier concentration"
+      ],
+      "prompt": "Two contracted payment processors meet their individual SLAs. Due diligence finds both rely on the same upstream settlement platform. Which action best tests the value of the second contract?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Negotiate larger service credits with both processors",
+          "credit": 0
+        },
+        {
+          "text": "Require both providers to retain transaction logs longer",
+          "credit": 0
+        },
+        {
+          "text": "Exercise simultaneous upstream loss and verify an independent settlement path",
+          "credit": 1
+        },
+        {
+          "text": "Compare each processor's individual uptime reports",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-1.3-01",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.3",
+        "Data residency"
+      ],
+      "prompt": "A contract restricts all customer records to one region. Production storage is compliant. Which TWO replication paths should the assessor verify before signing off?",
+      "type": "select",
+      "options": [
+        "Anonymous uptime counters exported without identifiers",
+        "Public documentation distributed through a CDN",
+        "Support bundles containing customer records sent to a vendor",
+        "Snapshots copied to disaster recovery storage",
+        "Publisher mirrors for unmodified operating system packages"
+      ],
+      "correct": [
+        "Snapshots copied to disaster recovery storage",
+        "Support bundles containing customer records sent to a vendor"
+      ]
+    },
+    {
+      "id": "cas005-1.3-02",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.3",
+        "Evidence"
+      ],
+      "prompt": "An assessor asks whether privileged access reviews operated throughout the last year. Which evidence most directly answers the question?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "A current export of privileged group membership",
+          "credit": 0
+        },
+        {
+          "text": "A screenshot of the review tool's scheduling settings",
+          "credit": 0
+        },
+        {
+          "text": "The access-review procedure approved at year end",
+          "credit": 0
+        },
+        {
+          "text": "Dated review decisions sampled across quarters with tracked revocations",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-1.4-01",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.4",
+        "Threat modeling"
+      ],
+      "prompt": "A kiosk sends orders to a broker, which calls billing under its own identity. Billing trusts the customer ID supplied by the kiosk. Which design change addresses the trust boundary most directly?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Bind the authorized customer identity to the order and validate it at billing",
+          "credit": 1
+        },
+        {
+          "text": "Increase retention of kiosk transaction logs",
+          "credit": 0
+        },
+        {
+          "text": "Encrypt the broker's storage volume with a new key",
+          "credit": 0
+        },
+        {
+          "text": "Place billing and the broker on the same private subnet",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-1.4-02",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.4",
+        "Privacy modeling"
+      ],
+      "prompt": "A transit system removes names from trip records but retains stable rider identifiers and exact timestamps across releases. Which privacy threat is most directly introduced by the stable identifier?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Repudiation of the original fare purchase",
+          "credit": 0
+        },
+        {
+          "text": "Loss of availability during token rotation",
+          "credit": 0
+        },
+        {
+          "text": "Loss of integrity of the trip timestamps",
+          "credit": 0
+        },
+        {
+          "text": "Linkability of trips across datasets",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-1.5-01",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.5",
+        "AI data governance"
+      ],
+      "prompt": "A support assistant retrieves internal documents. Users see summaries of restricted cases even though opening each case directly is denied. Where should the team enforce the missing control?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "At training, remove names from the public training corpus",
+          "credit": 0
+        },
+        {
+          "text": "At display, lower the maximum response length",
+          "credit": 0
+        },
+        {
+          "text": "At retrieval, filter documents using the requesting user's entitlements",
+          "credit": 1
+        },
+        {
+          "text": "At ingestion, encrypt the search index with a service key",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-1.5-02",
+      "fields": [
+        "Governance, Risk, and Compliance",
+        "CAS-005 1.5",
+        "AI assurance"
+      ],
+      "prompt": "A team retrains a fraud model from partner-supplied claims. After one partner changes its feed, false approvals rise sharply. Which TWO measures best support a defensible release decision?",
+      "type": "select",
+      "options": [
+        "Replace prior model artifacts as soon as training ends",
+        "Trace the changed records to a versioned source and transformation",
+        "Compare candidate and prior models against an independent labeled holdout",
+        "Increase the partner's sampling weight immediately",
+        "Use the candidate's training accuracy as the release criterion"
+      ],
+      "correct": [
+        "Trace the changed records to a versioned source and transformation",
+        "Compare candidate and prior models against an independent labeled holdout"
+      ]
+    },
+    {
+      "id": "cas005-2.1-01",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.1",
+        "Resilience"
+      ],
+      "prompt": "A hospital must restore medication ordering within 20 minutes after a region fails. A passive region has a ten-minute database lag but takes 75 minutes to provision compute. Which change addresses the measured recovery-time gap?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Increase the retry duration on the primary endpoint",
+          "credit": 0
+        },
+        {
+          "text": "Keep sufficient application capacity warm and exercise regional failover",
+          "credit": 1
+        },
+        {
+          "text": "Retain more daily database snapshots",
+          "credit": 0
+        },
+        {
+          "text": "Reduce the database replication lag to one minute",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.1-02",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.1",
+        "Recovery evidence"
+      ],
+      "prompt": "An exercise starts at 10:00. The service accepts writes at 10:42. The latest transaction recovered was committed at 09:47. How many minutes of data were lost relative to the outage start? Enter digits only.",
+      "type": "text",
+      "answers": [
+        "13"
+      ]
+    },
+    {
+      "id": "cas005-2.1-03",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.1",
+        "Failure domains"
+      ],
+      "prompt": "Two gateway nodes use separate power supplies and racks but share a single state database. Which test best demonstrates that the gateway service can survive loss of that dependency?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Reboot the standby gateway while the active gateway serves traffic",
+          "credit": 0
+        },
+        {
+          "text": "Measure average latency with both gateways healthy",
+          "credit": 0
+        },
+        {
+          "text": "Withdraw the active database and measure successful transactions through recovery",
+          "credit": 1
+        },
+        {
+          "text": "Disconnect one gateway's redundant power feed",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.2-01",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.2",
+        "Lifecycle assurance"
+      ],
+      "prompt": "A procurement team asks for a security requirement that can be verified before accepting a multi-tenant service. Which is most testable?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Engineers should prefer mature access-control technologies",
+          "credit": 0
+        },
+        {
+          "text": "The design should minimize business risk whenever practical",
+          "credit": 0
+        },
+        {
+          "text": "Requests authenticated to tenant A must be denied access to seeded tenant B records in acceptance tests",
+          "credit": 1
+        },
+        {
+          "text": "The supplier should deliver industry-leading tenant isolation",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.2-02",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.2",
+        "Decommissioning"
+      ],
+      "prompt": "A project is retiring a SaaS case-management tenant. Which TWO steps provide evidence of a controlled exit?",
+      "type": "select",
+      "options": [
+        "Obtain disposal evidence covering replicas under the retention agreement",
+        "Verify the retained export can be read and reconciled",
+        "Destroy the only export key before validating the archive",
+        "Leave the integration account active for future troubleshooting",
+        "Use the last invoice as proof of data deletion"
+      ],
+      "correct": [
+        "Verify the retained export can be read and reconciled",
+        "Obtain disposal evidence covering replicas under the retention agreement"
+      ]
+    },
+    {
+      "id": "cas005-2.3-01",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.3",
+        "Segmentation"
+      ],
+      "prompt": "A factory historian must export telemetry to analytics. The safety network must accept no traffic from analytics, even if a firewall is misconfigured. Which boundary best satisfies the requirement?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "A hardware-enforced unidirectional gateway feeding a replica",
+          "credit": 1
+        },
+        {
+          "text": "A stateful firewall allowing analytics to poll the historian",
+          "credit": 0
+        },
+        {
+          "text": "A bidirectional site VPN with a restricted routing table",
+          "credit": 0
+        },
+        {
+          "text": "A shared message broker administered from both networks",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.3-02",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.3",
+        "Management plane"
+      ],
+      "prompt": "A backup administrator needs emergency access to routers during a production routing failure. Which design preserves access while limiting management exposure?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "A public management interface restricted by a shared password",
+          "credit": 0
+        },
+        {
+          "text": "A separate management VLAN carried only over the failed routed path",
+          "credit": 0
+        },
+        {
+          "text": "An isolated out-of-band network with independently authenticated consoles",
+          "credit": 1
+        },
+        {
+          "text": "A second DNS alias for the existing in-band interfaces",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.4-01",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.4",
+        "Federation"
+      ],
+      "prompt": "A partner must authenticate its own staff, while your application retains authority over which invoices they can approve. Which design assigns those responsibilities correctly?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Treat any valid partner assertion as approval authority for all invoices",
+          "credit": 0
+        },
+        {
+          "text": "Accept the partner's email domain as proof of approval authority",
+          "credit": 0
+        },
+        {
+          "text": "Replicate partner passwords and let the partner set invoice ACLs",
+          "credit": 0
+        },
+        {
+          "text": "Trust partner authentication assertions and enforce invoice authorization locally",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.4-02",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.4",
+        "Privileged access"
+      ],
+      "prompt": "Engineers need production access during incidents. Audit requires individual attribution and no standing administrator privilege. Which TWO design elements meet those requirements?",
+      "type": "select",
+      "options": [
+        "An annual review of the shared account's use",
+        "Time-bound role elevation tied to an approved incident",
+        "A shared break-glass login for all routine support sessions",
+        "Session records linked to each engineer's individual identity",
+        "A permanent administrator role protected by a longer password"
+      ],
+      "correct": [
+        "Time-bound role elevation tied to an approved incident",
+        "Session records linked to each engineer's individual identity"
+      ]
+    },
+    {
+      "id": "cas005-2.5-01",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.5",
+        "Cloud responsibility"
+      ],
+      "prompt": "A managed database provider patches its engine. An audit finds the customer's database reachable from any network. Which control owner should remediate the immediate exposure?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "The provider team responsible for engine patching",
+          "credit": 0
+        },
+        {
+          "text": "The auditor who verified the provider's certification",
+          "credit": 0
+        },
+        {
+          "text": "The registrar responsible for the public DNS zone",
+          "credit": 0
+        },
+        {
+          "text": "The tenant team responsible for network access policies",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.5-02",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.5",
+        "Workload identity"
+      ],
+      "prompt": "A CI job deploys to a cloud account. A leaked deployment key remains usable for months. Which redesign reduces both secret storage and credential lifetime?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Exchange a job identity assertion scoped to the repository and branch for temporary credentials",
+          "credit": 1
+        },
+        {
+          "text": "Encrypt a permanent key with another secret stored in the same job",
+          "credit": 0
+        },
+        {
+          "text": "Rotate a shared deployment key every six months",
+          "credit": 0
+        },
+        {
+          "text": "Move the permanent key into a masked pipeline variable",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.5-03",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.5",
+        "Cloud key control"
+      ],
+      "prompt": "A tenant needs the ability to stop a managed storage service from decrypting protected objects by withdrawing key access. Which capability should be demonstrated during acceptance?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Deletion of one application API token while the storage role remains active",
+          "credit": 0
+        },
+        {
+          "text": "Rotation of the provider's public TLS certificate",
+          "credit": 0
+        },
+        {
+          "text": "Changing an object's lifecycle policy to archival storage",
+          "credit": 0
+        },
+        {
+          "text": "Revocation of tenant-controlled key access followed by a failed decrypt after documented caches expire",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.6-01",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.6",
+        "Continuous authorization"
+      ],
+      "prompt": "A clinician's device becomes noncompliant halfway through a long-lived session. The application must stop sensitive exports immediately. Which change closes the exposure window?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Move the application behind a second perimeter firewall",
+          "credit": 0
+        },
+        {
+          "text": "Check device posture only when the clinician enrolls the device",
+          "credit": 0
+        },
+        {
+          "text": "Feed posture changes into policy evaluation and enforce the decision on active sessions",
+          "credit": 1
+        },
+        {
+          "text": "Shorten initial password verification from ten seconds to five",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-2.6-02",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.6",
+        "Policy enforcement"
+      ],
+      "prompt": "A policy service evaluates device health and role, then returns a deny decision. A gateway intercepts the request and blocks it. What Zero Trust component is the gateway acting as? Give the acronym or full term.",
+      "type": "text",
+      "answers": [
+        "PEP",
+        "policy enforcement point"
+      ]
+    },
+    {
+      "id": "cas005-2.6-03",
+      "fields": [
+        "Security Architecture",
+        "CAS-005 2.6",
+        "Service identity"
+      ],
+      "prompt": "Workloads move between clusters and frequently change IP addresses. Which policy best limits lateral access to the billing API?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Authorize all traffic from nodes carrying the production label",
+          "credit": 0
+        },
+        {
+          "text": "Authorize authenticated workload identities for specific API operations",
+          "credit": 1
+        },
+        {
+          "text": "Allow any workload using the cluster's private address range",
+          "credit": 0
+        },
+        {
+          "text": "Rely on inbound TLS without checking client identity",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.1-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.1",
+        "IAM troubleshooting"
+      ],
+      "prompt": "After a certificate rollover, one relying party rejects every SAML login with an invalid-signature error. Other applications still work. Which comparison is most diagnostic?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "The assertion signing key versus the relying party's trusted federation metadata",
+          "credit": 1
+        },
+        {
+          "text": "The user's password age versus the directory lockout threshold",
+          "credit": 0
+        },
+        {
+          "text": "The application's TLS cipher list versus the browser's cipher list",
+          "credit": 0
+        },
+        {
+          "text": "The directory group count versus the maximum session length",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.1-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.1",
+        "Conditional access"
+      ],
+      "prompt": "Only managed laptops are allowed. Users with valid MFA are denied after reenrollment. Logs say device ID unknown while user authentication succeeded. What should the engineer verify first?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "The number of concurrent sessions on the application server",
+          "credit": 0
+        },
+        {
+          "text": "The device identity presented by the client matches an active management record",
+          "credit": 1
+        },
+        {
+          "text": "The password history length on the user's directory account",
+          "credit": 0
+        },
+        {
+          "text": "The lifetime of the wireless access point certificate",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.2-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.2",
+        "Endpoint assurance"
+      ],
+      "prompt": "A signed business application needs to run on locked-down kiosks. Its publisher also signs unrelated tools. Which allowlisting rule is narrowest while surviving approved version updates?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Allow any binary placed in the application's writable data directory",
+          "credit": 0
+        },
+        {
+          "text": "Trust every executable signed by that publisher",
+          "credit": 0
+        },
+        {
+          "text": "Trust any program launched by the kiosk operator",
+          "credit": 0
+        },
+        {
+          "text": "Constrain publisher, product identity and approved version range",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.2-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.2",
+        "Configuration drift"
+      ],
+      "prompt": "Compliance reports show encryption enabled on all laptops, yet recovery fails on a sample device. Which TWO checks establish recoverability?",
+      "type": "select",
+      "options": [
+        "Confirm the disk uses the approved filesystem",
+        "Count installed copies of the encryption agent",
+        "Exercise authorized recovery on a representative device",
+        "Verify the encryption policy is linked to the laptop group",
+        "Verify the escrowed recovery material matches the device's active protector"
+      ],
+      "correct": [
+        "Verify the escrowed recovery material matches the device's active protector",
+        "Exercise authorized recovery on a representative device"
+      ]
+    },
+    {
+      "id": "cas005-3.3-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.3",
+        "Network troubleshooting"
+      ],
+      "prompt": "After a route change, a stateful firewall logs replies as out of state. Packet captures show requests leave through firewall A and replies return through firewall B. Which fix addresses the cause?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Restore symmetric paths or supported state synchronization across peers",
+          "credit": 1
+        },
+        {
+          "text": "Raise the DNS TTL for the service hostname",
+          "credit": 0
+        },
+        {
+          "text": "Increase the TLS handshake timeout on the client",
+          "credit": 0
+        },
+        {
+          "text": "Increase the NAT address pool on firewall A",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.3-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.3",
+        "Network access control"
+      ],
+      "prompt": "New corporate laptops fail wired admission. Switch logs show EAP success but RADIUS assigns the quarantine VLAN. Where should the engineer investigate first?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "The DNS suffix returned by the production DHCP server",
+          "credit": 0
+        },
+        {
+          "text": "The supplicant's ability to verify the server certificate during EAP",
+          "credit": 0
+        },
+        {
+          "text": "Authorization rules and returned VLAN attributes for the device group",
+          "credit": 1
+        },
+        {
+          "text": "The physical cable and switch port speed",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.4-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.4",
+        "Hardware trust"
+      ],
+      "prompt": "An attestation service needs proof of the measured boot state from this boot session. Which TWO inputs support that decision?",
+      "type": "select",
+      "options": [
+        "Reference measurements for the approved boot components",
+        "A checksum sent by an unauthenticated application",
+        "The manufacturer's advertised CPU clock rate",
+        "A previous successful attestation copied from inventory",
+        "A TPM-signed quote bound to a fresh verifier nonce"
+      ],
+      "correct": [
+        "A TPM-signed quote bound to a fresh verifier nonce",
+        "Reference measurements for the approved boot components"
+      ]
+    },
+    {
+      "id": "cas005-3.4-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.4",
+        "Key custody"
+      ],
+      "prompt": "A signing key must remain nonexportable and signing must continue after one appliance fails. Which design meets both requirements?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "A supported HSM cluster using protected key replication and tested failover",
+          "credit": 1
+        },
+        {
+          "text": "An encrypted key file copied to a standby server with the password alongside it",
+          "credit": 0
+        },
+        {
+          "text": "A new unrelated signing key generated by each client",
+          "credit": 0
+        },
+        {
+          "text": "A single offline HSM with a second network interface",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.5-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.5",
+        "Legacy systems"
+      ],
+      "prompt": "A vendor-certified instrument cannot accept an endpoint agent or patches until recertification. It must still send results to one collector. Which interim control most directly reduces reachable services?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Isolate the instrument and allow only the documented instrument-to-collector flows",
+          "credit": 1
+        },
+        {
+          "text": "Enable passive monitoring while preserving unrestricted connectivity",
+          "credit": 0
+        },
+        {
+          "text": "Increase password length on unrelated workstation accounts",
+          "credit": 0
+        },
+        {
+          "text": "Move the collector into the instrument's unrestricted broadcast domain",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.5-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.5",
+        "Operational technology"
+      ],
+      "prompt": "An OT owner prohibits active probes on an unstable fieldbus. Security needs an asset baseline before a maintenance window. Which collection method fits?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Run authenticated discovery at the scanner's highest concurrency",
+          "credit": 0
+        },
+        {
+          "text": "Reboot each controller and inventory it as it rejoins",
+          "credit": 0
+        },
+        {
+          "text": "Passively observe mirrored traffic and reconcile observations with engineering records",
+          "credit": 1
+        },
+        {
+          "text": "Require all controllers to install a discovery agent during production",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.6-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.6",
+        "Automation safety"
+      ],
+      "prompt": "A response job may receive duplicate events. Reprocessing currently creates extra firewall rules. Which design property allows retries to converge on one desired rule?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Eventual log delivery",
+          "credit": 0
+        },
+        {
+          "text": "Mutual exclusion alone",
+          "credit": 0
+        },
+        {
+          "text": "Idempotency",
+          "credit": 1
+        },
+        {
+          "text": "Randomized retry delay alone",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.6-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.6",
+        "Pipeline controls"
+      ],
+      "prompt": "An automated policy rollout could disconnect every branch if its template is wrong. Which TWO controls best limit the impact before broad deployment?",
+      "type": "select",
+      "options": [
+        "Roll out to a canary branch with a tested rollback trigger",
+        "Remove version history after publishing the template",
+        "Validate the rendered policy against required connectivity tests",
+        "Suppress health alerts until the deployment completes",
+        "Increase deployment concurrency across all branches"
+      ],
+      "correct": [
+        "Validate the rendered policy against required connectivity tests",
+        "Roll out to a canary branch with a tested rollback trigger"
+      ]
+    },
+    {
+      "id": "cas005-3.7-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.7",
+        "Forward secrecy"
+      ],
+      "prompt": "A server's long-term TLS signing key is exposed today. Which property of previously recorded sessions best protects their past contents, assuming session secrets were erased?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "A longer validity period on the server certificate",
+          "credit": 0
+        },
+        {
+          "text": "A stronger hash on the archived packet captures",
+          "credit": 0
+        },
+        {
+          "text": "Ephemeral key agreement providing forward secrecy",
+          "credit": 1
+        },
+        {
+          "text": "Reuse of a single symmetric session key across connections",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.7-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.7",
+        "Cryptographic agility"
+      ],
+      "prompt": "A firm must migrate from a deprecated algorithm across devices with ten-year lifetimes. What inventory detail most directly determines migration feasibility?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Where algorithms are bound into protocols, firmware and hardware and which components support updates",
+          "credit": 1
+        },
+        {
+          "text": "The number of certificates issued by each department this month",
+          "credit": 0
+        },
+        {
+          "text": "The total storage consumed by encrypted backups",
+          "credit": 0
+        },
+        {
+          "text": "The average length of user account passwords",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.8-01",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.8",
+        "PKI"
+      ],
+      "prompt": "A certificate validates on managed desktops but fails on clean clients with an unknown issuer. Both trust the same root. The server sends only its leaf. Which correction is appropriate?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Replace the leaf with a certificate having a longer lifetime",
+          "credit": 0
+        },
+        {
+          "text": "Install the server's private key on clean clients",
+          "credit": 0
+        },
+        {
+          "text": "Disable hostname checks on unmanaged browsers",
+          "credit": 0
+        },
+        {
+          "text": "Configure the server to present the required intermediate certificate chain",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.8-02",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.8",
+        "Envelope encryption"
+      ],
+      "prompt": "An archive encrypts each object with a random data key and wraps each data key with a master key. Policy requires routine master-key rotation. There is no suspected compromise. Which operation avoids rewriting object contents?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Delete the old master key before transferring wrapped keys",
+          "credit": 0
+        },
+        {
+          "text": "Rewrap the data keys under the new master key and verify access before retiring the old key",
+          "credit": 1
+        },
+        {
+          "text": "Hash each encrypted object with the new master key",
+          "credit": 0
+        },
+        {
+          "text": "Regenerate every data key without rewriting its object",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-3.8-03",
+      "fields": [
+        "Security Engineering",
+        "CAS-005 3.8",
+        "Password storage"
+      ],
+      "prompt": "Two users chose the same password. A database design should prevent identical stored verifiers and make each offline guess expensive. Which TWO properties are needed?",
+      "type": "select",
+      "options": [
+        "A deliberately costly password hashing function",
+        "Reversible encryption using the user's account identifier",
+        "A single shared salt for the entire tenant",
+        "A fast general-purpose checksum",
+        "A unique random salt per stored password"
+      ],
+      "correct": [
+        "A unique random salt per stored password",
+        "A deliberately costly password hashing function"
+      ]
+    },
+    {
+      "id": "cas005-4.1-01",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.1",
+        "Telemetry quality"
+      ],
+      "prompt": "A SIEM dashboard shows zero denials after a firewall upgrade. Raw events still contain denials, but the normalized action field is empty. Which intervention comes first?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Increase the firewall's syslog transmission frequency",
+          "credit": 0
+        },
+        {
+          "text": "Lower the threshold on the normalized denial-count alert",
+          "credit": 0
+        },
+        {
+          "text": "Update and test the parser against representative firmware events",
+          "credit": 1
+        },
+        {
+          "text": "Increase index retention for normalized events",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-4.1-02",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.1",
+        "Detection metrics"
+      ],
+      "prompt": "A detection produced 80 alerts. Analysts confirmed 20 true positives and closed the rest as false positives. What is its precision as a whole-number percentage? Enter digits only.",
+      "type": "text",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "id": "cas005-4.1-03",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.1",
+        "Detection tuning"
+      ],
+      "prompt": "A backup service generates thousands of expected reads during its scheduled window. Similar reads by other identities outside that window must remain visible. Which tuning choice is most precise?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Raise the global read threshold above the backup volume",
+          "credit": 0
+        },
+        {
+          "text": "Exclude all reads of backup source volumes",
+          "credit": 0
+        },
+        {
+          "text": "Scope the exception to the verified service identity, expected assets and scheduled behavior",
+          "credit": 1
+        },
+        {
+          "text": "Suppress every alert originating from the backup subnet",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-4.2-01",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.2",
+        "Prioritization"
+      ],
+      "prompt": "The team can remediate one finding today. A high-severity flaw on an exposed revenue service has confirmed in-the-wild abuse and no compensating control. A higher base-score flaw affects an isolated test image with no running instances. What should drive the first ticket?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Reachability, active threat evidence and business impact of the revenue service",
+          "credit": 1
+        },
+        {
+          "text": "Base score alone across both findings",
+          "credit": 0
+        },
+        {
+          "text": "The finding with the oldest scanner plugin",
+          "credit": 0
+        },
+        {
+          "text": "Remediation effort alone regardless of exposure",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-4.2-02",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.2",
+        "Remediation validation"
+      ],
+      "prompt": "A scanner continues to flag a library version after a vendor backports a fix without changing the upstream version string. Which TWO checks best establish whether the deployed instance is remediated?",
+      "type": "select",
+      "options": [
+        "Verify that the running process loaded the updated package",
+        "Close every finding associated with the same library name",
+        "Compare only the upstream version shown in the banner",
+        "Map the installed package revision to the vendor's fixed-build advisory",
+        "Treat a successful package download as proof of deployment"
+      ],
+      "correct": [
+        "Map the installed package revision to the vendor's fixed-build advisory",
+        "Verify that the running process loaded the updated package"
+      ]
+    },
+    {
+      "id": "cas005-4.2-03",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.2",
+        "Software supply chain"
+      ],
+      "prompt": "An advisory names a vulnerable component buried in transitive dependencies. Which artifact most quickly identifies candidate builds for investigation?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "The public TLS certificate inventory",
+          "credit": 0
+        },
+        {
+          "text": "A build-specific software bill of materials",
+          "credit": 1
+        },
+        {
+          "text": "The disaster recovery contact list",
+          "credit": 0
+        },
+        {
+          "text": "An aggregate count of source commits",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-4.3-01",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.3",
+        "Hunting hypotheses"
+      ],
+      "prompt": "Intelligence suggests misuse of dormant service identities in the organization's sector. Which hunt is both testable and aligned with the report?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Treat every dormant account as confirmed compromised",
+          "credit": 0
+        },
+        {
+          "text": "Look for successful interactive sessions by previously inactive service identities and verify each against ownership records",
+          "credit": 1
+        },
+        {
+          "text": "Search only for an IP address from an unrelated campaign",
+          "credit": 0
+        },
+        {
+          "text": "Collect all events for a month without defining expected observations",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-4.3-02",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.3",
+        "Intelligence assessment"
+      ],
+      "prompt": "A commercial feed and a news brief report the same indicator. Both cite one anonymous post. How should an analyst characterize corroboration?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "Two independent confirmations with high confidence",
+          "credit": 0
+        },
+        {
+          "text": "Higher technical severity because the indicator is widely syndicated",
+          "credit": 0
+        },
+        {
+          "text": "Confirmed local compromise because two outlets published it",
+          "credit": 0
+        },
+        {
+          "text": "One underlying source with two derivative reports",
+          "credit": 1
+        }
+      ]
+    },
+    {
+      "id": "cas005-4.3-03",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.3",
+        "Hunt coverage"
+      ],
+      "prompt": "A hunt returns no matching endpoint events. Only 40% of the target fleet supplied telemetry during the interval. What is the most defensible conclusion?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "No match in the observed subset; resolve coverage gaps before generalizing",
+          "credit": 1
+        },
+        {
+          "text": "The original intelligence source must be unreliable",
+          "credit": 0
+        },
+        {
+          "text": "The hypothesized behavior did not occur on any target",
+          "credit": 0
+        },
+        {
+          "text": "The detection rule has a confirmed zero false-negative rate",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "cas005-4.4-01",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.4",
+        "Timeline analysis"
+      ],
+      "prompt": "An appliance logs an event at 12:08 UTC. Its clock was six minutes fast throughout collection. What corrected UTC time should appear on the incident timeline? Enter HH:MM.",
+      "type": "text",
+      "answers": [
+        "12:02"
+      ]
+    },
+    {
+      "id": "cas005-4.4-02",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.4",
+        "Evidence integrity"
+      ],
+      "prompt": "Counsel requests an independently reproducible analysis of a workstation disk image. Which TWO practices most directly support integrity and provenance?",
+      "type": "select",
+      "options": [
+        "Retimestamp original files to match the incident time zone",
+        "Verify the working copy against the acquisition hash",
+        "Analyze the only original disk using normal read-write mounting",
+        "Replace raw evidence with the investigator's summary",
+        "Record acquisition and transfer details in a custody log"
+      ],
+      "correct": [
+        "Record acquisition and transfer details in a custody log",
+        "Verify the working copy against the acquisition hash"
+      ]
+    },
+    {
+      "id": "cas005-4.4-03",
+      "fields": [
+        "Security Operations",
+        "CAS-005 4.4",
+        "Cloud forensics"
+      ],
+      "prompt": "A short-lived workload will be terminated in five minutes. Central logs are already retained, and the response lead has authorized collection. Which evidence has the highest immediate collection priority?",
+      "type": "choice",
+      "options": [
+        {
+          "text": "The source repository's tagged deployment manifest",
+          "credit": 0
+        },
+        {
+          "text": "Volatile process and connection state from the live workload",
+          "credit": 1
+        },
+        {
+          "text": "The previous month's immutable audit archive",
+          "credit": 0
+        },
+        {
+          "text": "The centrally retained billing report",
+          "credit": 0
+        }
+      ]
+    }
+  ]
+}

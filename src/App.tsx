@@ -1,3 +1,4 @@
+import { examples } from "./examples";
 import { useState, useRef, type FormEvent } from "react";
 import {
   HashRouter,
@@ -242,9 +243,16 @@ function Importer({ pools }: { pools: Pool[] }) {
             onChange={(e) => setFile(e.target.files?.[0])}
           />
         </label>
-        <a href="./example.json" download>
-          Download example JSON
-        </a>
+        <section aria-label="Download example question files">
+          <h2>Download example question files</h2>
+          <ul>
+            {examples.map(({ filename, url }) => (
+              <li key={filename}>
+                <a href={url} download={filename.split("/").pop()}>{filename}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
         {replace && (
           <p>
             Importing will replace every question in this pool. Answer history
