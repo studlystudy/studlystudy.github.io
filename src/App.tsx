@@ -1,3 +1,4 @@
+import { PoolSettings } from "./PoolSettings";
 import { examples } from "./examples";
 import { useState, useRef, type FormEvent } from "react";
 import {
@@ -27,6 +28,7 @@ import {
   Plus,
   FileJson,
   Shuffle,
+  Settings,
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { db, importFile } from "./db";
@@ -99,7 +101,9 @@ function Dashboard({
   attempts: Attempt[];
 }) {
   const [filter, setFilter] = useState("");
-  const featured = pools.find((p) => p.id === "1") ?? pools[0];
+  const featured =
+    pools.find((p) => p.id === "1" && p.questions.length) ??
+    pools.find((p) => p.questions.length);
   return (
     <>
       <div className="title">
@@ -151,7 +155,7 @@ function Dashboard({
         {pools
           .filter((p) => p.name.toLowerCase().includes(filter.toLowerCase()))
           .map((p) => (
-            <Link className="pool" key={p.id} to={"/study/" + p.id}>
+            <article className="pool" key={p.id}>
               <Art theme={p.theme} />
               <div className="pool-info">
                 <h3>{p.name}</h3>
@@ -160,8 +164,38 @@ function Dashboard({
                   {p.questions.length}{" "}
                   {p.questions.length === 1 ? "question" : "questions"}
                 </p>
+                <div className="actions pool-actions">
+                  {p.questions.length ? (
+                    <Button asChild>
+                      <Link
+                        to={"/study/" + p.id}
+                        aria-label={
+                          "Study " +
+                          p.name +
+                          ", " +
+                          p.questions.length +
+                          " questions"
+                        }
+                      >
+                        <Play size={15} />
+                        Study
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button disabled>Study</Button>
+                  )}
+                  <Button variant="outline" asChild>
+                    <Link
+                      to={"/pool/" + p.id}
+                      aria-label={"Settings for " + p.name}
+                    >
+                      <Settings size={15} />
+                      Settings
+                    </Link>
+                  </Button>
+                </div>
               </div>
-            </Link>
+            </article>
           ))}
       </div>
       {!pools.some((p) =>
@@ -248,7 +282,9 @@ function Importer({ pools }: { pools: Pool[] }) {
           <ul>
             {examples.map(({ filename, url }) => (
               <li key={filename}>
-                <a href={url} download={filename.split("/").pop()}>{filename}</a>
+                <a href={url} download={filename.split("/").pop()}>
+                  {filename}
+                </a>
               </li>
             ))}
           </ul>
@@ -268,6 +304,17 @@ function Importer({ pools }: { pools: Pool[] }) {
     </>
   );
 }
+function fullCreditAnswers(q: Question) {
+  if (q.type === "text") return q.answers;
+  if (q.type === "select") return q.correct;
+  return q.options.filter((o) => o.credit === 1).map((o) => o.text);
+}
+interface SessionAnswer {
+  question: Question;
+  response: string[];
+  unknown: boolean;
+  score: number;
+}
 function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
   const [adaptive, setAdaptive] = useState(
     () => localStorage.getItem("adaptive") === "true",
@@ -281,24 +328,37 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
     [saving, setSaving] = useState(false),
     [error, setError] = useState(""),
     [done, setDone] = useState(false);
+  const [showCorrect, setShowCorrect] = useState(
+    () => localStorage.getItem("showCorrectAnswer") !== "false",
+  );
+  const [report, setReport] = useState<SessionAnswer[]>([]);
   const lock = useRef(false);
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (lock.current || !selected.some((s) => s.trim()) || result !== undefined)
+  async function submit(unknown: boolean) {
+    if (
+      lock.current ||
+      (!unknown && !selected.some((s) => s.trim())) ||
+      result !== undefined
+    )
       return;
     lock.current = true;
     setSaving(true);
     setError("");
     try {
-      const score = grade(q, selected);
+      const score = unknown ? 0 : grade(q, selected);
       await db.attempts.add({
         id: crypto.randomUUID(),
         pool: pool.id,
         question: q.id,
         fields: q.fields,
+        unknown,
         score,
         time: Date.now(),
       });
+      if (unknown) setSelected([]);
+      setReport((entries) => [
+        ...entries,
+        { question: q, response: unknown ? [] : selected, unknown, score },
+      ]);
       setResult(score);
     } catch {
       setError("Could not save your answer. Please retry.");
@@ -308,6 +368,7 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
     }
   }
   function next(restart = false) {
+    if (restart) setReport([]);
     const available = restart
       ? pool.questions
       : pool.questions.filter((x) => !seen.includes(x.id));
@@ -331,24 +392,69 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
       {done ? (
         <div className="panel">
           <h2>Session complete</h2>
-          <p>You practiced {seen.length} questions.</p>
+          <p>
+            {report.length} answered ·{" "}
+            {Math.round(
+              (100 * report.reduce((n, a) => n + a.score, 0)) / report.length,
+            )}
+            % average credit
+          </p>
+          <ol className="report">
+            {report.map(({ question, response, unknown, score }, index) => (
+              <li key={question.id}>
+                <h3>
+                  {index + 1}. {question.prompt}
+                </h3>
+                <p>
+                  Your answer · {unknown ? "I don't know" : response.join(", ")}
+                </p>
+                <p>
+                  Full-credit answer · {fullCreditAnswers(question).join(", ")}
+                </p>
+                <strong>{Math.round(score * 100)}% credit</strong>
+              </li>
+            ))}
+          </ol>
           <Button onClick={() => next(true)}>Study again</Button>
         </div>
       ) : (
         <>
-          <label className="mode">
-            <Shuffle size={17} />
-            <input
-              type="checkbox"
-              checked={adaptive}
-              onChange={(e) => {
-                setAdaptive(e.target.checked);
-                localStorage.setItem("adaptive", String(e.target.checked));
-              }}
-            />
-            Prioritize weaker fields
-          </label>
-          <form onSubmit={submit} className="panel study">
+          <div className="study-settings">
+            <label className="mode">
+              <Shuffle size={17} />
+              <input
+                type="checkbox"
+                checked={adaptive}
+                onChange={(e) => {
+                  setAdaptive(e.target.checked);
+                  localStorage.setItem("adaptive", String(e.target.checked));
+                }}
+              />
+              Prioritize weaker fields
+            </label>
+            <label className="mode">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={showCorrect}
+                onChange={(e) => {
+                  setShowCorrect(e.target.checked);
+                  localStorage.setItem(
+                    "showCorrectAnswer",
+                    String(e.target.checked),
+                  );
+                }}
+              />
+              Show correct answer after each question
+            </label>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit(false);
+            }}
+            className="panel study"
+          >
             <small>
               QUESTION {seen.length} OF {pool.questions.length}
             </small>
@@ -400,24 +506,35 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
             </fieldset>
             {error && <p role="alert">{error}</p>}
             {result === undefined ? (
-              <Button disabled={saving || !selected.some((s) => s.trim())}>
-                <Check size={16} />
-                Submit answer
-              </Button>
+              <div className="actions">
+                <Button disabled={saving || !selected.some((s) => s.trim())}>
+                  <Check size={16} />
+                  Submit answer
+                </Button>
+                <Button
+                  variant="outline"
+                  type="button"
+                  disabled={saving}
+                  onClick={() => submit(true)}
+                >
+                  I don't know
+                </Button>
+              </div>
             ) : (
               <div aria-live="polite">
-                <h3>{Math.round(result * 100)}% credit</h3>
-                <p>
-                  Full-credit answer ·{" "}
-                  {(q.type === "text"
-                    ? q.answers
-                    : q.type === "select"
-                      ? q.correct
-                      : q.options
-                          .filter((o) => o.credit === 1)
-                          .map((o) => o.text)
-                  ).join(", ")}
-                </p>
+                {showCorrect ? (
+                  <>
+                    <h3>{Math.round(result * 100)}% credit</h3>
+                    <p>
+                      Full-credit answer · {fullCreditAnswers(q).join(", ")}
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    Answer recorded. Feedback will appear in your session
+                    report.
+                  </p>
+                )}
                 <Button type="button" onClick={() => next()}>
                   {seen.length === pool.questions.length
                     ? "Finish session"
@@ -434,9 +551,18 @@ function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
 function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   const { id } = useParams();
   const pool = pools.find((p) => p.id === id);
+  if (pool && !pool.questions.length)
+    return (
+      <p>
+        This pool is empty.{" "}
+        <Link className="back" to={"/pool/" + pool.id}>
+          Add a question
+        </Link>
+      </p>
+    );
   return pool ? (
     <Session
-      key={id}
+      key={JSON.stringify([id, pool.questions])}
       pool={pool}
       attempts={attempts.filter((a) => a.pool === id)}
     />
@@ -539,6 +665,7 @@ function Main() {
           <Routes>
             <Route path="/" element={<Dashboard {...{ pools, attempts }} />} />
             <Route path="/stats" element={<Stats {...{ pools, attempts }} />} />
+            <Route path="/pool/:id" element={<PoolSettings pools={pools} />} />
             <Route path="/import" element={<Importer pools={pools} />} />
             <Route
               path="/study/:id"

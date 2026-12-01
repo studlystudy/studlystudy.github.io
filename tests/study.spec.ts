@@ -21,7 +21,7 @@ test("import, submit and retain proficiency after reload", async ({ page }) => {
     ),
   });
   await page.getByRole("button", { name: "Import questions" }).click();
-  await page.getByRole("link", { name: /Test pool/ }).click();
+  await page.getByRole("link", { name: /Study Test pool/ }).click();
   await page.getByLabel("Your answer").fill("Earth");
   await expect(page.getByText("100% credit")).toHaveCount(0);
   await page.getByRole("button", { name: "Submit answer" }).click();
@@ -68,5 +68,84 @@ test("append rejects conflicting IDs and replace updates the pool", async ({
   await page.getByRole("link", { name: /Life Sciences.*1 question/ }).click();
   await expect(
     page.getByRole("heading", { name: "A new prompt" }),
+  ).toBeVisible();
+});
+
+test("defer unknown answers until the report and remember feedback preference", async ({
+  page,
+}) => {
+  await page.goto("/#/study/2");
+  const toggle = page.getByRole("switch", {
+    name: "Show correct answer after each question",
+  });
+  await toggle.uncheck();
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole("button", { name: "I don't know" }).click();
+    await expect(page.getByText(/Answer recorded/)).toBeVisible();
+    await expect(page.getByText(/Full-credit answer/)).toHaveCount(0);
+    await expect(page.getByText(/% credit/)).toHaveCount(0);
+    await page
+      .getByRole("button", {
+        name: i === 3 ? "Finish session" : "Next question",
+      })
+      .click();
+  }
+  await expect(page.getByText("Your answer · I don't know")).toHaveCount(4);
+  await expect(page.getByText(/Full-credit answer/)).toHaveCount(4);
+  await expect(page.getByText("0% credit", { exact: true })).toHaveCount(4);
+  await page.getByRole("button", { name: "Study again" }).click();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await page.getByRole("button", { name: "I don't know" }).click();
+  await expect(page.getByText("0% credit")).toBeVisible();
+});
+
+test("manage a card and round-trip the pool download", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Settings for Earth & Space" }).click();
+  await page.getByRole("button", { name: "Add question" }).click();
+  await page.getByLabel("Prompt").fill("Which body orbits Earth?");
+  await page.getByLabel("Option 1", { exact: true }).fill("Moon");
+  await page.getByLabel("Option 2", { exact: true }).fill("Mars");
+  await page.getByRole("button", { name: "Add field" }).click();
+  await page.getByLabel("Field 1", { exact: true }).fill("Orbits");
+  await page.getByRole("button", { name: "Save question" }).click();
+  await page.getByLabel("Search questions").fill("Which body");
+  const card = page.getByRole("listitem").filter({ hasText: "Which body" });
+  await card.getByRole("button", { name: "Edit" }).click();
+  await page.getByLabel("Credit 2").fill("0.25");
+  await page.getByRole("button", { name: "Save question" }).click();
+  await expect(card).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export JSON" }).click();
+  const download = await downloadPromise;
+  const stream = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
+  const contents = Buffer.concat(chunks);
+  expect(JSON.parse(contents.toString()).questions.at(-1)).toMatchObject({
+    prompt: "Which body orbits Earth?",
+    fields: ["Orbits"],
+    options: [
+      { text: "Moon", credit: 1 },
+      { text: "Mars", credit: 0.25 },
+    ],
+  });
+  await card.getByRole("button", { name: "Delete" }).click();
+  await card.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(card).toHaveCount(0);
+  await page.goto("/#/import");
+  await page.getByLabel("Pool name").fill("Restored pool");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: download.suggestedFilename(),
+      mimeType: "application/json",
+      buffer: contents,
+    });
+  await page.getByRole("button", { name: "Import questions" }).click();
+  await expect(
+    page.getByRole("link", { name: /Study Restored pool, 5 questions/ }),
   ).toBeVisible();
 });

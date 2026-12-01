@@ -504,3 +504,94 @@ input {
     padding: 18px;
   }
 }
+.actions,
+.entry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pool-actions {
+  margin-top: 12px;
+}
+.btn.outline {
+  border: 1px solid #cdc6dd;
+  background: white;
+  color: #513994;
+}
+.pool-actions .btn {
+  padding: 9px 12px;
+}
+.browser li {
+  padding: 16px 0;
+  border-top: 1px solid #e1dcea;
+  overflow-wrap: anywhere;
+}
+.browser .filter {
+  display: grid;
+  gap: 4px;
+  margin: 20px 0;
+  max-width: 32rem;
+}
+.browser .section-head {
+  flex-wrap: wrap;
+}
+.filter input,
+.editor textarea {
+  padding: 10px;
+  border: 1px solid #bfb8ce;
+  border-radius: 7px;
+  background: white;
+  width: 100%;
+}
+.editor-body {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.editor legend {
+  font-weight: 650;
+}
+.entry {
+  margin: 8px 0;
+  align-items: end;
+}
+.entry label:first-child {
+  flex: 1 1 12rem;
+}
+.entry input[type="number"] {
+  width: 6rem;
+}
+.editor .tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.browser h2,
+.editor h2 {
+  margin: 0;
+}
+.pool-info {
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  .pool {
+    grid-template-columns: 70px 1fr;
+  }
+  .pool-info {
+    padding: 12px;
+  }
+  .pool-actions .btn {
+    padding: 10px;
+  }
+}
+.study-settings {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+.report li {
+  border-top: 1px solid #e1dcea;
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}

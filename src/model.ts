@@ -49,7 +49,6 @@ export const poolFile = z.object({
   name: label.optional(),
   questions: z
     .array(question)
-    .min(1)
     .refine((q) => unique(q.map((x) => x.id)), "Question IDs must be unique"),
 });
 export type Question = z.infer<typeof question>;
@@ -65,6 +64,7 @@ export interface Attempt {
   question: string;
   fields: string[];
   score: number;
+  unknown?: boolean;
   time: number;
 }
 function similarity(a: string, b: string) {

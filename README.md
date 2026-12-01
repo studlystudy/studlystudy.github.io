@@ -10,7 +10,7 @@ Use Node 22.12 or newer. Run `npm install` and `npm run dev`. Run `npm test` for
 
 [Downloadable example pools](examples) · [Zod schema](src/model.ts)
 
-Each JSON file contains an optional pool name and a nonempty questions array. Give each question a stable, pool-unique string ID, prompt, type, and optional list of distinct field names.
+Each JSON file contains an optional pool name and a questions array. Give each question a stable, pool-unique string ID, prompt, type, and optional list of distinct field names.
 
 | Type | Answer definition | Score |
 | --- | --- | --- |
@@ -31,3 +31,7 @@ Select **Settings → Pages → Build and deployment → GitHub Actions** in the
 Add a question-pool JSON file anywhere under `examples/` and rebuild. The import page lists each file by its relative path and downloads it with its original filename.
 
 The independent [SecurityX CAS-005 practice pool](examples/comptia-securityx-cas-005.json) contains original scenarios across all 23 numbered objectives. Domain, objective and topic tags support proficiency tracking. Its 55 questions follow the published domain weighting to the nearest whole question. [CompTIA exam objectives](https://lecbyo.files.cmp.optimizely.com/download/35cf5f02b73211efa0ca8e42e80f1a8f)
+
+Open **Settings** on a pool to search its questions, add or edit a card, delete a question, or export the pool as importable JSON. Edits preserve question IDs. Deleting a question retains historical attempts and field scores. Exports contain the pool name and question definitions.
+
+During practice, **I don't know** records zero credit. The **Show correct answer after each question** switch controls immediate feedback and is remembered on the device. Completing a session shows a report with every response, full-credit answer, and score.

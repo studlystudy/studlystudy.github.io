@@ -1,5 +1,11 @@
 import Dexie, { type Table } from "dexie";
-import { poolFile, type Pool, type Attempt } from "./model";
+import {
+  poolFile,
+  question,
+  type Question,
+  type Pool,
+  type Attempt,
+} from "./model";
 import examples from "./seeds.json";
 class Library extends Dexie {
   pools!: Table<Pool, string>;
@@ -11,16 +17,14 @@ class Library extends Dexie {
       attempts: "id,pool,[pool+question],time",
     });
     this.on("populate", (tx) =>
-      tx
-        .table("pools")
-        .bulkAdd(
-          examples.map((p, i) => ({
-            ...poolFile.parse(p),
-            name: p.name,
-            id: String(i + 1),
-            theme: i,
-          })),
-        ),
+      tx.table("pools").bulkAdd(
+        examples.map((p, i) => ({
+          ...poolFile.parse(p),
+          name: p.name,
+          id: String(i + 1),
+          theme: i,
+        })),
+      ),
     );
   }
 }
@@ -51,5 +55,36 @@ export async function importFile(
     };
     await db.pools.put(pool);
     return pool.id;
+  });
+}
+
+// Read and write in one transaction so editing different cards in separate tabs is safe.
+export async function changeQuestion(
+  poolId: string,
+  previous: Question | null,
+  next: Question | null,
+) {
+  const validated = next && question.parse(next);
+  await db.transaction("rw", db.pools, async () => {
+    const pool = await db.pools.get(poolId);
+    if (!pool) throw new Error("Pool no longer exists.");
+    const id = previous?.id ?? validated?.id;
+    const index = pool.questions.findIndex((q) => q.id === id);
+    if (
+      previous &&
+      JSON.stringify(pool.questions[index]) !== JSON.stringify(previous)
+    ) {
+      throw new Error(
+        "This question changed in another tab. Cancel and reopen it to use the latest version.",
+      );
+    }
+    if (!previous && index >= 0)
+      throw new Error("This question ID already exists.");
+    if (validated && previous && validated.id !== previous.id)
+      throw new Error("Question ID cannot change.");
+    if (previous)
+      pool.questions.splice(index, 1, ...(validated ? [validated] : []));
+    else if (validated) pool.questions.push(validated);
+    await db.pools.update(poolId, { questions: pool.questions });
   });
 }
