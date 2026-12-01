@@ -149,3 +149,20 @@ test("manage a card and round-trip the pool download", async ({ page }) => {
     page.getByRole("link", { name: /Study Restored pool, 5 questions/ }),
   ).toBeVisible();
 });
+
+test("import fields stay inside the card on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#/import");
+  const form = page.locator(".import-form");
+  await expect(form.getByLabel("Destination pool")).toBeVisible();
+  const fits = () => form.evaluate(el => {
+    const bounds = el.getBoundingClientRect();
+    const contentRight = bounds.right - parseFloat(getComputedStyle(el).paddingRight);
+    return [...el.querySelectorAll("input, select, section, a")].every(child =>
+      child.getBoundingClientRect().right <= contentRight + 1
+    ) && el.scrollWidth <= el.clientWidth;
+  });
+  expect(await fits()).toBe(true);
+  await form.getByLabel("Destination pool").selectOption({ label: "Life Sciences" });
+  expect(await fits()).toBe(true);
+});

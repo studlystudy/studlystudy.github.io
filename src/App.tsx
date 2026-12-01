@@ -228,7 +228,7 @@ function Importer({ pools }: { pools: Pool[] }) {
   return (
     <>
       <h1>Import questions</h1>
-      <form className="panel form" onSubmit={submit}>
+      <form className="panel form import-form" onSubmit={submit}>
         <label>
           Destination pool
           <select

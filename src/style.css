@@ -344,6 +344,19 @@ h3 {
   display: grid;
   gap: 6px;
 }
+.import-form,
+.import-form label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.import-form input,
+.import-form select {
+  width: 100%;
+  min-width: 0;
+}
+.import-form section,
+.import-form [role="alert"] {
+  overflow-wrap: anywhere;
+}
 .form input,
 .form select,
 .study input:not([type]),
