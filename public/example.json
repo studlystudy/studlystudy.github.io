@@ -1,0 +1,101 @@
+{
+  "name": "Life Sciences",
+  "questions": [
+    {
+      "id": "1",
+      "type": "choice",
+      "prompt": "Which organelle supplies most of a cell\u2019s ATP?",
+      "fields": ["Cell biology"],
+      "options": [
+        {
+          "text": "Nucleus",
+          "credit": 0
+        },
+        {
+          "text": "Mitochondrion",
+          "credit": 1
+        },
+        {
+          "text": "Ribosome",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "type": "choice",
+      "prompt": "Which molecule stores hereditary information?",
+      "fields": ["Genetics"],
+      "options": [
+        {
+          "text": "DNA",
+          "credit": 1
+        },
+        {
+          "text": "Glucose",
+          "credit": 0
+        },
+        {
+          "text": "ATP",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "type": "choice",
+      "prompt": "Which gas do plants absorb during photosynthesis?",
+      "fields": ["Botany"],
+      "options": [
+        {
+          "text": "Oxygen",
+          "credit": 0
+        },
+        {
+          "text": "Carbon dioxide",
+          "credit": 1
+        },
+        {
+          "text": "Nitrogen",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "type": "choice",
+      "prompt": "What is the basic unit of life?",
+      "fields": ["Cell biology"],
+      "options": [
+        {
+          "text": "Cell",
+          "credit": 1
+        },
+        {
+          "text": "Tissue",
+          "credit": 0
+        },
+        {
+          "text": "Organ",
+          "credit": 0
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "type": "select",
+      "prompt": "Which structures occur in a typical plant cell?",
+      "fields": ["Cell biology", "Botany"],
+      "options": ["Cell wall", "Chloroplast", "Neuron"],
+      "correct": ["Cell wall", "Chloroplast"]
+    },
+    {
+      "id": "6",
+      "type": "text",
+      "prompt": "What process splits one nucleus into two genetically identical nuclei?",
+      "fields": ["Genetics"],
+      "answers": ["mitosis"],
+      "fuzzy": true
+    }
+  ]
+}

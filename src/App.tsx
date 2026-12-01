@@ -1,0 +1,554 @@
+import { useState, useRef, type FormEvent } from "react";
+import {
+  HashRouter,
+  Link,
+  NavLink,
+  Routes,
+  Route,
+  useParams,
+  useNavigate,
+} from "react-router-dom";
+import { useLiveQuery } from "dexie-react-hooks";
+import {
+  Layers,
+  LayoutGrid,
+  Upload,
+  BookOpen,
+  Orbit,
+  Dna,
+  Shapes,
+  Play,
+  Check,
+  Target,
+  LibraryBig,
+  Activity,
+  Search,
+  Plus,
+  FileJson,
+  Shuffle,
+} from "lucide-react";
+import { Button } from "./components/ui/button";
+import { db, importFile } from "./db";
+import {
+  grade,
+  draw,
+  fieldStats,
+  type Pool,
+  type Attempt,
+  type Question,
+} from "./model";
+const Glyphs = [Dna, Orbit, Shapes];
+function Art({ theme, hero = false }: { theme: number; hero?: boolean }) {
+  const Glyph = Glyphs[theme % 3];
+  return (
+    <div
+      aria-hidden="true"
+      className={hero ? "hero-art" : "cover t" + (theme % 3)}
+    >
+      {hero ? (
+        <div className="desk">
+          <i />
+          <i />
+          <div className="paper">
+            <span>✳</span>
+            <div className="paper-lines" />
+            <b>✦</b>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="rings" />
+          <Glyph className="glyph" strokeWidth={1.25} />
+        </>
+      )}
+    </div>
+  );
+}
+function Metrics({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
+  const metrics = [
+    [LibraryBig, pools.length, "Question pools"],
+    [Layers, pools.reduce((n, p) => n + p.questions.length, 0), "Questions"],
+    [
+      Target,
+      attempts.length
+        ? Math.round(
+            (attempts.reduce((n, a) => n + a.score, 0) / attempts.length) * 100,
+          ) + "%"
+        : "—",
+      "Average accuracy",
+    ],
+  ] as const;
+  return (
+    <div className="metrics">
+      {metrics.map(([Icon, value, label]) => (
+        <div key={label}>
+          <Icon size={20} />
+          <strong>{value}</strong>
+          <span>{label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Dashboard({
+  pools,
+  attempts,
+}: {
+  pools: Pool[];
+  attempts: Attempt[];
+}) {
+  const [filter, setFilter] = useState("");
+  const featured = pools.find((p) => p.id === "1") ?? pools[0];
+  return (
+    <>
+      <div className="title">
+        <h1>Study dashboard</h1>
+        <Button asChild>
+          <Link to="/import">
+            <Upload size={17} />
+            Import questions
+          </Link>
+        </Button>
+      </div>
+      {featured && (
+        <section className="hero">
+          <div>
+            <span className="kicker">
+              <BookOpen size={15} /> FEATURED POOL
+            </span>
+            <h2>{featured.name}</h2>
+            <p>
+              {featured.questions.length}{" "}
+              {featured.questions.length === 1 ? "question" : "questions"}{" "}
+              <b>·</b>{" "}
+              {new Set(featured.questions.flatMap((q) => q.fields)).size} fields
+            </p>
+            <Button asChild>
+              <Link to={"/study/" + featured.id}>
+                <Play size={15} fill="currentColor" />
+                Start studying
+              </Link>
+            </Button>
+          </div>
+          <Art hero theme={0} />
+        </section>
+      )}
+      <Metrics pools={pools} attempts={attempts} />
+      <div className="section-head">
+        <h2>Your pools</h2>
+        <label className="search">
+          <Search size={16} />
+          <input
+            aria-label="Search pools"
+            placeholder="Search pools"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="grid">
+        {pools
+          .filter((p) => p.name.toLowerCase().includes(filter.toLowerCase()))
+          .map((p) => (
+            <Link className="pool" key={p.id} to={"/study/" + p.id}>
+              <Art theme={p.theme} />
+              <div className="pool-info">
+                <h3>{p.name}</h3>
+                <p>
+                  <Layers size={15} />
+                  {p.questions.length}{" "}
+                  {p.questions.length === 1 ? "question" : "questions"}
+                </p>
+              </div>
+            </Link>
+          ))}
+      </div>
+      {!pools.some((p) =>
+        p.name.toLowerCase().includes(filter.toLowerCase()),
+      ) && <p>No matching pools.</p>}
+    </>
+  );
+}
+function Importer({ pools }: { pools: Pool[] }) {
+  const [target, setTarget] = useState(""),
+    [replace, setReplace] = useState(false),
+    [name, setName] = useState(""),
+    [file, setFile] = useState<File>(),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  const nav = useNavigate();
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!file || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await importFile(JSON.parse(await file.text()), name, target, replace);
+      nav("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Import failed.");
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <h1>Import questions</h1>
+      <form className="panel form" onSubmit={submit}>
+        <label>
+          Destination pool
+          <select
+            value={target}
+            onChange={(e) => {
+              setTarget(e.target.value);
+              setReplace(false);
+            }}
+          >
+            <option value="">Create a new pool</option>
+            {pools.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {target ? (
+          <label>
+            Import mode
+            <select
+              value={String(replace)}
+              onChange={(e) => setReplace(e.target.value === "true")}
+            >
+              <option value="false">Append questions</option>
+              <option value="true">Replace all questions</option>
+            </select>
+          </label>
+        ) : (
+          <label>
+            Pool name
+            <input
+              placeholder="Use the name in the file"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+        )}
+        <label className="file">
+          <FileJson />
+          Question file
+          <input
+            type="file"
+            required
+            accept=".json,application/json"
+            onChange={(e) => setFile(e.target.files?.[0])}
+          />
+        </label>
+        <a href="./example.json" download>
+          Download example JSON
+        </a>
+        {replace && (
+          <p>
+            Importing will replace every question in this pool. Answer history
+            is retained.
+          </p>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <Button disabled={busy}>
+          <Plus size={16} />
+          Import questions
+        </Button>
+      </form>
+    </>
+  );
+}
+function Session({ pool, attempts }: { pool: Pool; attempts: Attempt[] }) {
+  const [adaptive, setAdaptive] = useState(
+    () => localStorage.getItem("adaptive") === "true",
+  );
+  const [q, setQ] = useState<Question>(() =>
+      draw(pool.questions, attempts, adaptive),
+    ),
+    [seen, setSeen] = useState([q.id]),
+    [selected, setSelected] = useState<string[]>([]),
+    [result, setResult] = useState<number>(),
+    [saving, setSaving] = useState(false),
+    [error, setError] = useState(""),
+    [done, setDone] = useState(false);
+  const lock = useRef(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (lock.current || !selected.some((s) => s.trim()) || result !== undefined)
+      return;
+    lock.current = true;
+    setSaving(true);
+    setError("");
+    try {
+      const score = grade(q, selected);
+      await db.attempts.add({
+        id: crypto.randomUUID(),
+        pool: pool.id,
+        question: q.id,
+        fields: q.fields,
+        score,
+        time: Date.now(),
+      });
+      setResult(score);
+    } catch {
+      setError("Could not save your answer. Please retry.");
+    } finally {
+      lock.current = false;
+      setSaving(false);
+    }
+  }
+  function next(restart = false) {
+    const available = restart
+      ? pool.questions
+      : pool.questions.filter((x) => !seen.includes(x.id));
+    if (!available.length) {
+      setDone(true);
+      return;
+    }
+    const item = draw(available, attempts, adaptive);
+    setSeen(restart ? [item.id] : [...seen, item.id]);
+    setQ(item);
+    setSelected([]);
+    setResult(undefined);
+    setDone(false);
+  }
+  return (
+    <>
+      <Link to="/" className="back">
+        ‹ Your pools
+      </Link>
+      <h1>{pool.name}</h1>
+      {done ? (
+        <div className="panel">
+          <h2>Session complete</h2>
+          <p>You practiced {seen.length} questions.</p>
+          <Button onClick={() => next(true)}>Study again</Button>
+        </div>
+      ) : (
+        <>
+          <label className="mode">
+            <Shuffle size={17} />
+            <input
+              type="checkbox"
+              checked={adaptive}
+              onChange={(e) => {
+                setAdaptive(e.target.checked);
+                localStorage.setItem("adaptive", String(e.target.checked));
+              }}
+            />
+            Prioritize weaker fields
+          </label>
+          <form onSubmit={submit} className="panel study">
+            <small>
+              QUESTION {seen.length} OF {pool.questions.length}
+            </small>
+            <div className="tags">
+              {q.fields.map((f) => (
+                <span key={f}>{f}</span>
+              ))}
+            </div>
+            <h2>{q.prompt}</h2>
+            <p>
+              {q.type === "choice"
+                ? "Choose one answer."
+                : q.type === "select"
+                  ? "Select all that apply."
+                  : "Enter your answer."}
+            </p>
+            <fieldset disabled={saving || result !== undefined}>
+              {q.type === "text" ? (
+                <input
+                  aria-label="Your answer"
+                  value={selected[0] ?? ""}
+                  onChange={(e) => setSelected([e.target.value])}
+                />
+              ) : (
+                q.options.map((option) => {
+                  const text =
+                    typeof option === "string" ? option : option.text;
+                  return (
+                    <label className="option" key={text}>
+                      <input
+                        type={q.type === "choice" ? "radio" : "checkbox"}
+                        name="answer"
+                        checked={selected.includes(text)}
+                        onChange={() =>
+                          setSelected(
+                            q.type === "choice"
+                              ? [text]
+                              : selected.includes(text)
+                                ? selected.filter((s) => s !== text)
+                                : [...selected, text],
+                          )
+                        }
+                      />
+                      {text}
+                    </label>
+                  );
+                })
+              )}
+            </fieldset>
+            {error && <p role="alert">{error}</p>}
+            {result === undefined ? (
+              <Button disabled={saving || !selected.some((s) => s.trim())}>
+                <Check size={16} />
+                Submit answer
+              </Button>
+            ) : (
+              <div aria-live="polite">
+                <h3>{Math.round(result * 100)}% credit</h3>
+                <p>
+                  Full-credit answer ·{" "}
+                  {(q.type === "text"
+                    ? q.answers
+                    : q.type === "select"
+                      ? q.correct
+                      : q.options
+                          .filter((o) => o.credit === 1)
+                          .map((o) => o.text)
+                  ).join(", ")}
+                </p>
+                <Button type="button" onClick={() => next()}>
+                  {seen.length === pool.questions.length
+                    ? "Finish session"
+                    : "Next question"}
+                </Button>
+              </div>
+            )}
+          </form>
+        </>
+      )}
+    </>
+  );
+}
+function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
+  const { id } = useParams();
+  const pool = pools.find((p) => p.id === id);
+  return pool ? (
+    <Session
+      key={id}
+      pool={pool}
+      attempts={attempts.filter((a) => a.pool === id)}
+    />
+  ) : (
+    <p>
+      Pool unavailable. <Link to="/">Return to library</Link>
+    </p>
+  );
+}
+function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
+  const [id, setId] = useState("");
+  const rows = attempts.filter((a) => !id || a.pool === id);
+  return (
+    <>
+      <h1>Study statistics</h1>
+      <Metrics
+        pools={pools.filter((p) => !id || p.id === id)}
+        attempts={rows}
+      />
+      <section className="panel">
+        <label>
+          Pool{" "}
+          <select value={id} onChange={(e) => setId(e.target.value)}>
+            <option value="">All pools</option>
+            {pools.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <h2>Field proficiency</h2>
+        {rows.length === 0 && (
+          <p>Submit an answer to see your proficiency here.</p>
+        )}
+        {[...fieldStats(rows)]
+          .sort(([, a], [, b]) => a.total / a.count - b.total / b.count)
+          .map(([field, s]) => (
+            <div className="stat" key={field}>
+              <strong>{field}</strong>
+              <span>
+                {s.count} {s.count === 1 ? "attempt" : "attempts"} ·{" "}
+                {Math.round((100 * s.total) / s.count)}%
+              </span>
+            </div>
+          ))}
+        <h2>Question proficiency</h2>
+        {pools
+          .filter((p) => !id || p.id === id)
+          .flatMap((p) =>
+            p.questions.map((q) => {
+              const history = rows.filter(
+                (a) => a.pool === p.id && a.question === q.id,
+              );
+              return history.length ? (
+                <div className="stat" key={p.id + "-" + q.id}>
+                  <span>{q.prompt}</span>
+                  <strong>
+                    {Math.round(
+                      (100 * history.reduce((n, a) => n + a.score, 0)) /
+                        history.length,
+                    )}
+                    %
+                  </strong>
+                </div>
+              ) : null;
+            }),
+          )}
+      </section>
+    </>
+  );
+}
+function Main() {
+  const pools = useLiveQuery(() => db.pools.toArray()),
+    attempts = useLiveQuery(() => db.attempts.toArray());
+  return (
+    <>
+      <header>
+        <div className="bar">
+          <Link to="/" className="brand">
+            <span>
+              <Layers size={23} />
+            </span>
+            Studly
+          </Link>
+          <nav>
+            <NavLink end to="/">
+              <LayoutGrid size={17} />
+              Library
+            </NavLink>
+            <NavLink to="/stats">
+              <Activity size={17} />
+              Statistics
+            </NavLink>
+          </nav>
+        </div>
+      </header>
+      <main>
+        {pools && attempts ? (
+          <Routes>
+            <Route path="/" element={<Dashboard {...{ pools, attempts }} />} />
+            <Route path="/stats" element={<Stats {...{ pools, attempts }} />} />
+            <Route path="/import" element={<Importer pools={pools} />} />
+            <Route
+              path="/study/:id"
+              element={<Study {...{ pools, attempts }} />}
+            />
+            <Route path="*" element={<Link to="/">Return to library</Link>} />
+          </Routes>
+        ) : (
+          <p>Opening your library…</p>
+        )}
+      </main>
+    </>
+  );
+}
+export default function App() {
+  return (
+    <HashRouter>
+      <Main />
+    </HashRouter>
+  );
+}

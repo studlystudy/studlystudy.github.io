@@ -1,0 +1,129 @@
+import { z } from "zod";
+const label = z.string().trim().min(1);
+const unique = (values: string[]) => new Set(values).size === values.length;
+const common = {
+  id: label,
+  prompt: label,
+  fields: z.array(label).refine(unique, "Duplicate field").default([]),
+};
+const options = z.array(label).min(2).refine(unique, "Duplicate option");
+export const question = z
+  .discriminatedUnion("type", [
+    z.object({
+      ...common,
+      type: z.literal("choice"),
+      options: z
+        .array(z.object({ text: label, credit: z.number().min(0).max(1) }))
+        .min(2),
+    }),
+    z.object({
+      ...common,
+      type: z.literal("select"),
+      options,
+      correct: z.array(label).min(1).refine(unique),
+    }),
+    z.object({
+      ...common,
+      type: z.literal("text"),
+      answers: z.array(label).min(1),
+      fuzzy: z.boolean().default(false),
+    }),
+  ])
+  .superRefine((q, ctx) => {
+    if (
+      q.type === "choice" &&
+      (!q.options.some((o) => o.credit === 1) ||
+        !unique(q.options.map((o) => o.text)))
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Use distinct options and at least one full-credit answer",
+      });
+    if (q.type === "select" && q.correct.some((a) => !q.options.includes(a)))
+      ctx.addIssue({
+        code: "custom",
+        message: "Correct answers must match options",
+      });
+  });
+export const poolFile = z.object({
+  name: label.optional(),
+  questions: z
+    .array(question)
+    .min(1)
+    .refine((q) => unique(q.map((x) => x.id)), "Question IDs must be unique"),
+});
+export type Question = z.infer<typeof question>;
+export interface Pool {
+  id: string;
+  name: string;
+  questions: Question[];
+  theme: number;
+}
+export interface Attempt {
+  id: string;
+  pool: string;
+  question: string;
+  fields: string[];
+  score: number;
+  time: number;
+}
+function similarity(a: string, b: string) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next.push(
+        Math.min(
+          next[j - 1] + 1,
+          row[j] + 1,
+          row[j - 1] + Number(a[i - 1] !== b[j - 1]),
+        ),
+      );
+    row = next;
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length, 1);
+}
+export function grade(q: Question, selected: string[]) {
+  if (q.type === "choice")
+    return q.options.find((o) => o.text === selected[0])?.credit ?? 0;
+  if (q.type === "select")
+    return Math.max(
+      0,
+      selected.reduce((n, a) => n + (q.correct.includes(a) ? 1 : -1), 0) /
+        q.correct.length,
+    );
+  const normalize = (s: string) => s.trim().normalize("NFC").toLowerCase();
+  const answer = normalize(selected[0] ?? "");
+  return Math.max(
+    ...q.answers.map((a) =>
+      q.fuzzy && answer
+        ? similarity(normalize(a), answer)
+        : Number(normalize(a) === answer),
+    ),
+  );
+}
+export function fieldStats(attempts: Attempt[]) {
+  const stats = new Map<string, { total: number; count: number }>();
+  for (const attempt of attempts)
+    for (const field of attempt.fields) {
+      const s = stats.get(field) ?? { total: 0, count: 0 };
+      stats.set(field, { total: s.total + attempt.score, count: s.count + 1 });
+    }
+  return stats;
+}
+export function draw(
+  questions: Question[],
+  attempts: Attempt[],
+  adaptive: boolean,
+) {
+  const stats = fieldStats(attempts);
+  const weighted = questions.map((q) => {
+    const weakness = q.fields.map((f) => {
+      const s = stats.get(f);
+      return s ? 1 - s.total / s.count : 0.5;
+    });
+    return 1 + (adaptive && weakness.length ? 3 * Math.max(...weakness) : 0);
+  });
+  let value = Math.random() * weighted.reduce((a, b) => a + b, 0);
+  return questions[weighted.findIndex((w) => (value -= w) < 0)] ?? questions[0];
+}

@@ -1,0 +1,27 @@
+# Studly
+
+A mobile-first flashcard library stored in the current browser's IndexedDB. It opens with three sample pools. The production build caches the app for offline study after its first online visit.
+
+## Development
+
+Use Node 22.12 or newer. Run `npm install` and `npm run dev`. Run `npm test` for scoring and schema tests. For desktop and mobile browser tests, run `npm run build`, `npx playwright install chromium`, and `npm run e2e`.
+
+## Question files
+
+[Downloadable example](public/example.json) · [Zod schema](src/model.ts)
+
+Each JSON file contains an optional pool name and a nonempty questions array. Give each question a stable, pool-unique string ID, prompt, type, and optional list of distinct field names.
+
+| Type | Answer definition | Score |
+| --- | --- | --- |
+| choice | options containing text and numeric credit from 0 to 1 | Credit of the chosen option. At least one option must award 1. |
+| select | options and correct, both lists of strings | Correct picks minus incorrect picks, divided by the number of correct answers, floored at zero. |
+| text | answers, a list of accepted strings, and optional fuzzy boolean | Full credit for a match after trimming, Unicode NFC normalization, and case folding. Fuzzy mode uses the best normalized Levenshtein similarity. |
+
+Import into a new pool, append distinct IDs to an existing pool, or replace its entire question set. Validation finishes before changes are committed. Reusing an ID preserves that question's proficiency history. Use a new ID for a different question.
+
+Each submitted answer records a score and the question's fields at the time. Field accuracy is the mean score for attempts tagged with that field. Each session draws without replacement. Optional weak-field practice gives a question higher odds based on its lowest-scoring field in the current pool. A field with no history starts at 50% for selection purposes.
+
+## GitHub Pages
+
+Select **Settings → Pages → Build and deployment → GitHub Actions** in the GitHub repository. Push to main to test, build and deploy. The workflow also runs checks for pull requests. Relative asset paths and hash routes support both root and project Pages URLs.
