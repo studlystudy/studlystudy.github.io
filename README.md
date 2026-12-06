@@ -53,3 +53,13 @@ Any question can include one optional `chart` object. Charts render locally on t
 ```
 
 Bar charts use string categories in file order and include zero on the value axis. Line and scatter charts take numeric x and y values on linear axes. Line charts connect points in file order. All three require a title, both axis labels and at least one data point. See [Reading charts](examples/chart-practice.json) for a median frequency distribution, a time series and a scatter plot.
+
+**Box-and-whisker** charts use `type: "box"`, a title, and both axis labels. Each data row names a group and supplies its five-number summary, for example `{"x":"North","min":2,"q1":6,"median":10,"q3":14,"max":21}`. Whiskers extend to the supplied minimum and maximum. All groups share the same numeric scale.
+
+**Pie** charts use `type: "pie"`, a title, and category/value pairs such as `{"x":"Walking","y":12}` in the data array. Values must be nonnegative with at least one positive value. The legend shows percentages and the data table gives original values.
+
+**Normal distributions** use `type: "normal"`, a title, an x-axis label, a mean, and a positive standard deviation. The visible curve spans four standard deviations on either side of the mean. Optional shading uses x-axis units. Supply both bounds for an interval, only `from` for a right tail, or only `to` for a left tail.
+
+```json
+{"type":"normal","title":"Distribution of scores","xLabel":"Score","mean":100,"standardDeviation":15,"shade":{"from":85,"to":115}}
+```

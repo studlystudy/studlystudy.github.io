@@ -146,6 +146,88 @@
         "3",
         "three"
       ]
+    },
+    {
+      "id": "box-iqr",
+      "prompt": "What is the interquartile range of the wait times, in minutes?",
+      "type": "text",
+      "answers": [
+        "8"
+      ],
+      "fields": [
+        "Box plots",
+        "Interquartile range"
+      ],
+      "chart": {
+        "type": "box",
+        "title": "Clinic wait times",
+        "xLabel": "Clinic",
+        "yLabel": "Wait (minutes)",
+        "data": [
+          {
+            "x": "North",
+            "min": 2,
+            "q1": 6,
+            "median": 10,
+            "q3": 14,
+            "max": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "pie-share",
+      "prompt": "What percentage of votes went to walking? Enter a number.",
+      "type": "text",
+      "answers": [
+        "50"
+      ],
+      "fields": [
+        "Pie charts",
+        "Proportions"
+      ],
+      "chart": {
+        "type": "pie",
+        "title": "Preferred ways to commute",
+        "data": [
+          {
+            "x": "Walking",
+            "y": 12
+          },
+          {
+            "x": "Cycling",
+            "y": 8
+          },
+          {
+            "x": "Bus",
+            "y": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "normal-one-sigma",
+      "type": "text",
+      "fields": [
+        "Normal distribution",
+        "Empirical rule"
+      ],
+      "prompt": "Using the empirical rule, approximately what percentage of scores falls in the shaded interval? Enter a whole number.",
+      "answers": [
+        "68",
+        "68%"
+      ],
+      "chart": {
+        "type": "normal",
+        "title": "Distribution of scores",
+        "xLabel": "Score",
+        "mean": 100,
+        "standardDeviation": 15,
+        "shade": {
+          "from": 85,
+          "to": 115
+        }
+      }
     }
   ]
 }

@@ -3,7 +3,53 @@ const label = z.string().trim().min(1);
 const unique = (values: string[]) => new Set(values).size === values.length;
 const numeric = z.number().finite();
 const axes = { title: label, xLabel: label, yLabel: label };
+const fiveNumberSummary = z
+  .object({
+    x: label,
+    min: numeric,
+    q1: numeric,
+    median: numeric,
+    q3: numeric,
+    max: numeric,
+  })
+  .refine(
+    (p) =>
+      p.min <= p.q1 && p.q1 <= p.median && p.median <= p.q3 && p.q3 <= p.max,
+    "Expected min ≤ Q1 ≤ median ≤ Q3 ≤ max",
+  );
 export const chartSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("normal"),
+    title: label,
+    xLabel: label,
+    mean: numeric,
+    standardDeviation: numeric.positive(),
+    shade: z
+      .object({ from: numeric.optional(), to: numeric.optional() })
+      .refine(
+        (s) =>
+          (s.from !== undefined || s.to !== undefined) &&
+          (s.from === undefined || s.to === undefined || s.from < s.to),
+        "Supply an ordered interval or one tail boundary",
+      )
+      .optional(),
+  }),
+  z.object({
+    ...axes,
+    type: z.literal("box"),
+    data: z.array(fiveNumberSummary).min(1),
+  }),
+  z.object({
+    title: label,
+    type: z.literal("pie"),
+    data: z
+      .array(z.object({ x: label, y: numeric.nonnegative() }))
+      .min(1)
+      .refine(
+        (rows) => rows.some((p) => p.y > 0),
+        "A pie needs a positive slice",
+      ),
+  }),
   z.object({
     ...axes,
     type: z.literal("bar"),

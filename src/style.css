@@ -703,3 +703,5 @@ input {
 .question-chart{margin:1rem 0;padding:.8rem;border:1px solid #ded9e9;border-radius:.6rem;max-width:100%;background:white}
 .question-chart figcaption{font-weight:650}.chart-scroll,.question-chart details{overflow-x:auto}.chart-scroll svg{display:block;width:100%;max-height:310px}.chart-scroll text{font:12px system-ui;fill:#403b50}
 .question-chart summary{cursor:pointer;color:#513994}.question-chart table{margin-top:.5rem;border-collapse:collapse}.question-chart th,.question-chart td{padding:.25rem .8rem;border-bottom:1px solid #ded9e9;text-align:left}
+.box-series{padding:.65rem 0;text-align:center}.box-series strong{display:block;text-align:left}.box-series svg{width:100%;display:block}.box-series svg text{font:12px system-ui;fill:#403b50}
+.pie-layout{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:.75rem 0}.pie-layout svg{width:min(100%,12rem)}.question-chart .pie-layout li{border:0;padding:.15rem 0}.pie-layout i{display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-right:.45em}
