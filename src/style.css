@@ -647,12 +647,20 @@ input {
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   overflow-wrap: anywhere;
+}
+/* MathML ink can extend past the line box on mobile. Keep space for it
+   and allow wide equations to pan without painting overlay scrollbars. */
+.rich-text:has(math) {
+  padding-block: 0.2em;
+  scrollbar-width: none;
+}
+.rich-text:has(math)::-webkit-scrollbar {
+  display: none;
 }
 .option > .rich-text {
   flex: 1;
-  overflow-y: hidden;
-  padding-block: 0.15em;
 }
 .rich-text[aria-level="2"] {
   font-size: 1.65rem;

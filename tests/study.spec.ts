@@ -276,6 +276,14 @@ test("render Markdown, TeX and native MathML while scoring the original option",
   ).toBeVisible();
   await expect(card.locator("code")).toHaveText("$x$");
   await expect(card.locator("mfrac")).toHaveCount(2);
+  for (const content of [
+    card.getByRole("heading", { level: 2 }),
+    card.locator(".option .rich-text").first(),
+  ]) {
+    await expect(content).toHaveCSS("overflow-y", "hidden");
+    await expect(content).toHaveCSS("scrollbar-width", "none");
+    await expect(content).toHaveCSS("overflow-x", "auto");
+  }
   await expect(card.locator("label math")).toHaveCount(2);
   await card.getByRole("radio").first().check();
   await card.getByRole("button", { name: "Submit answer" }).click();
