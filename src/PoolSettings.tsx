@@ -1,3 +1,4 @@
+import { RichText } from "./RichText";
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Download, Plus } from "lucide-react";
@@ -348,7 +349,7 @@ function Browser({ pool }: { pool: Pool }) {
           <ul>
             {matches.map((q) => (
               <li key={q.id}>
-                <strong>{q.prompt}</strong>
+                <RichText text={q.prompt} heading={3} />
                 <p>{[typeNames[q.type], ...q.fields].join(" · ")}</p>
                 {deleting?.id === q.id ? (
                   <>

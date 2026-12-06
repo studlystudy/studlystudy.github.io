@@ -37,3 +37,9 @@ Open **Settings** on a pool to search its questions, add or edit a card, delete 
 During practice, **I don't know** records zero credit. The **Show correct answer after each question** switch controls immediate feedback and is remembered on the device. Completing a session shows a report with every response, full-credit answer, and score.
 
 At session setup, choose the full pool or a sample of 10, 20, or 50 distinct questions when available. An optional time limit covers answering and reviewing feedback. The card timer flags questions that exceed the session time limit divided by its question count. At expiry the report includes submitted answers, and unanswered questions do not affect proficiency.
+
+## Formatting questions
+
+Prompts and choice labels accept Markdown, including emphasis, lists, and fenced code. Write inline TeX as `$x^2$` or `\(x^2\)`, and display equations as `$$\frac{a}{b}$$` or `\[\frac{a}{b}\]`. KaTeX renders TeX locally as MathML. Native presentation MathML such as `<math><msup><mi>x</mi><mn>2</mn></msup></math>` also works. Backticks display syntax literally.
+
+In JSON files, double each TeX backslash, for example `"prompt": "Simplify $\\frac{6}{8}$."`. In the editor, enter ordinary TeX. For multiple-select questions, each correct answer must match its option's source string, including formatting. Text-answer grading continues to compare the entered text with the stored answer strings.

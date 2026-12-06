@@ -202,13 +202,11 @@ test("finish a ten-question sample from a larger pool", async ({ page }) => {
     type: "text",
     answers: ["yes"],
   }));
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "sample.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify({ name: "Sample test", questions })),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "sample.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ name: "Sample test", questions })),
+  });
   await page.getByRole("button", { name: "Import questions" }).click();
   await page.getByRole("link", { name: /Study Sample test/ }).click();
   const size = page.getByLabel("Session size");
@@ -225,7 +223,12 @@ test("finish a ten-question sample from a larger pool", async ({ page }) => {
     await expect(
       page.getByText("QUESTION " + i + " OF 10", { exact: true }),
     ).toBeVisible();
-    prompts.add(await page.locator(".study h2").innerText());
+    prompts.add(
+      await page
+        .locator(".study")
+        .getByRole("heading", { level: 2 })
+        .innerText(),
+    );
     await page.getByRole("button", { name: "I don't know" }).click();
     await page
       .getByRole("button", {
@@ -236,4 +239,47 @@ test("finish a ten-question sample from a larger pool", async ({ page }) => {
   expect(prompts.size).toBe(10);
   await expect(page.getByText(/10 of 10 answered/)).toBeVisible();
   await expect(page.locator(".report li")).toHaveCount(10);
+});
+
+test("render Markdown, TeX and native MathML while scoring the original option", async ({
+  page,
+}) => {
+  const right = "**Half**: $\\frac{1}{2}$";
+  await page.goto("/#/import");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "math.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        name: "Math practice",
+        questions: [
+          {
+            id: "half",
+            type: "choice",
+            prompt:
+              "**Identify** the fraction $\\frac{2}{4}$. Keep `$x$` literal.",
+            options: [
+              { text: right, credit: 1 },
+              { text: "<math><mn>3</mn></math>", credit: 0 },
+            ],
+          },
+        ],
+      }),
+    ),
+  });
+  await page.getByRole("button", { name: "Import questions" }).click();
+  await page.getByRole("link", { name: /Study Math practice/ }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
+  const card = page.locator(".study");
+  await expect(
+    card.locator("strong").filter({ hasText: "Identify" }),
+  ).toBeVisible();
+  await expect(card.locator("code")).toHaveText("$x$");
+  await expect(card.locator("mfrac")).toHaveCount(2);
+  await expect(card.locator("label math")).toHaveCount(2);
+  await card.getByRole("radio").first().check();
+  await card.getByRole("button", { name: "Submit answer" }).click();
+  await expect(card.getByText("100% credit")).toBeVisible();
+  await card.getByRole("button", { name: "Finish session" }).click();
+  await expect(page.locator(".report mfrac")).toHaveCount(3);
 });

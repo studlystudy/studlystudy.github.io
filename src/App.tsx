@@ -1,3 +1,4 @@
+import { RichText, RichAnswers } from "./RichText";
 import { PoolSettings } from "./PoolSettings";
 import { examples } from "./examples";
 import { useState, useRef, useEffect, type FormEvent } from "react";
@@ -527,17 +528,23 @@ function Session({
             )}
           </p>
           <ol className="report">
-            {report.map(({ question, response, unknown, score }, index) => (
+            {report.map(({ question, response, unknown, score }) => (
               <li key={question.id}>
-                <h3>
-                  {index + 1}. {question.prompt}
-                </h3>
-                <p>
-                  Your answer · {unknown ? "I don't know" : response.join(", ")}
-                </p>
-                <p>
-                  Full-credit answer · {fullCreditAnswers(question).join(", ")}
-                </p>
+                <RichText text={question.prompt} heading={3} />
+                <div>
+                  Your answer ·{" "}
+                  {unknown ? (
+                    "I don't know"
+                  ) : question.type === "text" ? (
+                    response.join(", ")
+                  ) : (
+                    <RichAnswers answers={response} />
+                  )}
+                </div>
+                <div>
+                  Full-credit answer ·{" "}
+                  <RichAnswers answers={fullCreditAnswers(question)} />
+                </div>
                 <strong>{Math.round(score * 100)}% credit</strong>
               </li>
             ))}
@@ -609,7 +616,7 @@ function Session({
                 <span key={f}>{f}</span>
               ))}
             </div>
-            <h2>{q.prompt}</h2>
+            <RichText text={q.prompt} heading={2} />
             <p>
               {q.type === "choice"
                 ? "Choose one answer."
@@ -644,7 +651,7 @@ function Session({
                           )
                         }
                       />
-                      {text}
+                      <RichText text={text} />
                     </label>
                   );
                 })
@@ -671,9 +678,10 @@ function Session({
                 {showCorrect ? (
                   <>
                     <h3>{Math.round(result * 100)}% credit</h3>
-                    <p>
-                      Full-credit answer · {fullCreditAnswers(q).join(", ")}
-                    </p>
+                    <div>
+                      Full-credit answer ·{" "}
+                      <RichAnswers answers={fullCreditAnswers(q)} />
+                    </div>
                   </>
                 ) : (
                   <p>
@@ -765,7 +773,7 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
               );
               return history.length ? (
                 <div className="stat" key={p.id + "-" + q.id}>
-                  <span>{q.prompt}</span>
+                  <RichText text={q.prompt} />
                   <strong>
                     {Math.round(
                       (100 * history.reduce((n, a) => n + a.score, 0)) /
