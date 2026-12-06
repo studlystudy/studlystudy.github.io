@@ -1,3 +1,4 @@
+import { AnswerExplanation } from "./AnswerExplanation";
 import { QuestionChart } from "./QuestionChart";
 import { RichText, RichAnswers } from "./RichText";
 import { PoolSettings } from "./PoolSettings";
@@ -318,6 +319,8 @@ interface SessionAnswer {
   score: number;
 }
 interface SessionConfig {
+  explainCorrect: boolean;
+  explainIncorrect: boolean;
   count: number;
   started: number;
   duration: number;
@@ -330,6 +333,8 @@ function clockText(milliseconds: number) {
 function SessionSetup({ pool, attempts }: StudyProps) {
   const total = pool.questions.length;
   const [count, setCount] = useState(Math.min(10, total));
+  const [explainCorrect, setExplainCorrect] = useState(false);
+  const [explainIncorrect, setExplainIncorrect] = useState(true);
   const [timed, setTimed] = useState(false);
   const [minutes, setMinutes] = useState("10");
   const [config, setConfig] = useState<SessionConfig | null>(null);
@@ -353,6 +358,8 @@ function SessionSetup({ pool, attempts }: StudyProps) {
         onSubmit={(e) => {
           e.preventDefault();
           setConfig({
+            explainCorrect,
+            explainIncorrect,
             count,
             started: Date.now(),
             duration: timed ? Number(minutes) * 60000 : 0,
@@ -397,6 +404,25 @@ function SessionSetup({ pool, attempts }: StudyProps) {
             />
           </label>
         )}
+        <fieldset>
+          <legend>Answer explanations</legend>
+          <label className="timer-toggle">
+            <input
+              type="checkbox"
+              checked={explainCorrect}
+              onChange={(e) => setExplainCorrect(e.target.checked)}
+            />
+            Show after correct answers
+          </label>
+          <label className="timer-toggle">
+            <input
+              type="checkbox"
+              checked={explainIncorrect}
+              onChange={(e) => setExplainIncorrect(e.target.checked)}
+            />
+            Show after incorrect or partially correct answers
+          </label>
+        </fieldset>
         <Button>
           <Play size={16} />
           Start session
@@ -548,6 +574,15 @@ function Session({
                   <RichAnswers answers={fullCreditAnswers(question)} />
                 </div>
                 <strong>{Math.round(score * 100)}% credit</strong>
+                <AnswerExplanation
+                  question={question}
+                  response={response}
+                  enabled={
+                    score === 1
+                      ? config.explainCorrect
+                      : config.explainIncorrect
+                  }
+                />
               </li>
             ))}
           </ol>
@@ -685,6 +720,15 @@ function Session({
                       Full-credit answer ·{" "}
                       <RichAnswers answers={fullCreditAnswers(q)} />
                     </div>
+                    <AnswerExplanation
+                      question={q}
+                      response={selected}
+                      enabled={
+                        result === 1
+                          ? config.explainCorrect
+                          : config.explainIncorrect
+                      }
+                    />
                   </>
                 ) : (
                   <p>

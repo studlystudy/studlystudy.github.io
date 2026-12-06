@@ -75,18 +75,26 @@ export const question = z
       ...common,
       type: z.literal("choice"),
       options: z
-        .array(z.object({ text: label, credit: z.number().min(0).max(1) }))
+        .array(
+          z.object({
+            text: label,
+            credit: z.number().min(0).max(1),
+            explanation: label.optional(),
+          }),
+        )
         .min(2),
     }),
     z.object({
       ...common,
       type: z.literal("select"),
       options,
+      optionExplanations: z.record(label).optional(),
       correct: z.array(label).min(1).refine(unique),
     }),
     z.object({
       ...common,
       type: z.literal("text"),
+      explanation: label.optional(),
       answers: z.array(label).min(1),
       fuzzy: z.boolean().default(false),
     }),
@@ -100,6 +108,17 @@ export const question = z
       ctx.addIssue({
         code: "custom",
         message: "Use distinct options and at least one full-credit answer",
+      });
+    if (
+      q.type === "select" &&
+      Object.keys(q.optionExplanations ?? {}).some(
+        (key) => !q.options.includes(key),
+      )
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["optionExplanations"],
+        message: "Explanations must reference existing options",
       });
     if (q.type === "select" && q.correct.some((a) => !q.options.includes(a)))
       ctx.addIssue({

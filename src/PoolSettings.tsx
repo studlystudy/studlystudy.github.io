@@ -12,7 +12,13 @@ const typeNames = {
   select: "Multiple select",
   text: "Text answer",
 };
-const makeRow = (text = "", credit = "0", checked = false) => ({
+const makeRow = (
+  text = "",
+  credit = "0",
+  checked = false,
+  explanation = "",
+) => ({
+  explanation,
   key: crypto.randomUUID(),
   text,
   credit,
@@ -32,6 +38,9 @@ function QuestionEditor({
   const [type, setType] = useState<Question["type"]>(
     original?.type ?? "choice",
   );
+  const [solution, setSolution] = useState(
+    original?.type === "text" ? (original.explanation ?? "") : "",
+  );
   const [prompt, setPrompt] = useState(original?.prompt ?? "");
   const [chartSource, setChartSource] = useState(
     original?.chart ? JSON.stringify(original.chart, null, 2) : "",
@@ -42,7 +51,7 @@ function QuestionEditor({
   const [rows, setRows] = useState(() => {
     if (original?.type === "choice")
       return original.options.map((o) =>
-        makeRow(o.text, String(o.credit), o.credit === 1),
+        makeRow(o.text, String(o.credit), o.credit === 1, o.explanation),
       );
     if (original?.type === "select")
       return original.options.map((s) =>
@@ -50,6 +59,9 @@ function QuestionEditor({
           s,
           original.correct.includes(s) ? "1" : "0",
           original.correct.includes(s),
+          Object.hasOwn(original.optionExplanations ?? {}, s)
+            ? original.optionExplanations?.[s]
+            : "",
         ),
       );
     if (original?.type === "text")
@@ -85,15 +97,28 @@ function QuestionEditor({
             options: rows.map((r) => ({
               text: r.text,
               credit: Number(r.credit),
+              explanation: r.explanation.trim() || undefined,
             })),
           }
         : type === "select"
           ? {
               ...common,
               options: labels,
+              optionExplanations: rows.some((r) => r.explanation.trim())
+                ? Object.fromEntries(
+                    rows
+                      .filter((r) => r.explanation.trim())
+                      .map((r) => [r.text.trim(), r.explanation.trim()]),
+                  )
+                : undefined,
               correct: rows.filter((r) => r.checked).map((r) => r.text),
             }
-          : { ...common, answers: labels, fuzzy };
+          : {
+              ...common,
+              answers: labels,
+              fuzzy,
+              explanation: solution.trim() || undefined,
+            };
     const parsed = question.safeParse(candidate);
     if (!parsed.success) {
       setError(
@@ -246,6 +271,18 @@ function QuestionEditor({
                   Correct option {i + 1}
                 </label>
               )}
+              {type !== "text" && (
+                <label>
+                  Explanation for option {i + 1} (optional)
+                  <textarea
+                    rows={2}
+                    value={row.explanation}
+                    onChange={(e) =>
+                      updateRow(row.key, { explanation: e.target.value })
+                    }
+                  />
+                </label>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -264,6 +301,16 @@ function QuestionEditor({
             {type === "text" ? "Add accepted answer" : "Add option"}
           </Button>
         </fieldset>
+        {type === "text" && (
+          <label>
+            Solution explanation (optional)
+            <textarea
+              rows={3}
+              value={solution}
+              onChange={(e) => setSolution(e.target.value)}
+            />
+          </label>
+        )}
         {type === "text" && (
           <label className="tick">
             <input

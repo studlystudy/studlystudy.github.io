@@ -9,15 +9,18 @@
       "options": [
         {
           "text": "Nucleus",
-          "credit": 0
+          "credit": 0,
+          "explanation": "The nucleus houses DNA and is the main site of transcription."
         },
         {
           "text": "Mitochondrion",
-          "credit": 1
+          "credit": 1,
+          "explanation": "Oxidative phosphorylation at the inner mitochondrial membrane generates most ATP during aerobic respiration."
         },
         {
           "text": "Ribosome",
-          "credit": 0
+          "credit": 0,
+          "explanation": "Ribosomes translate messenger RNA into proteins."
         }
       ]
     },
@@ -87,6 +90,7 @@
       "prompt": "Which structures occur in a typical plant cell?",
       "fields": ["Cell biology", "Botany"],
       "options": ["Cell wall", "Chloroplast", "Neuron"],
+      "optionExplanations": {"Cell wall": "The wall supports and protects the cell.", "Chloroplast": "Chloroplasts carry out photosynthesis.", "Neuron": "A neuron is an animal cell type."},
       "correct": ["Cell wall", "Chloroplast"]
     },
     {
@@ -94,6 +98,7 @@
       "type": "text",
       "prompt": "What process splits one nucleus into two genetically identical nuclei?",
       "fields": ["Genetics"],
+      "explanation": "During mitosis, replicated chromosomes separate into two genetically identical daughter nuclei.",
       "answers": ["mitosis"],
       "fuzzy": true
     }

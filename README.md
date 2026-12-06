@@ -63,3 +63,9 @@ Bar charts use string categories in file order and include zero on the value axi
 ```json
 {"type":"normal","title":"Distribution of scores","xLabel":"Score","mean":100,"standardDeviation":15,"shade":{"from":85,"to":115}}
 ```
+
+## Answer explanations
+
+Explanations are optional Markdown strings with the same math support as prompts. For `choice`, add `"explanation"` to any object in `options`. For `select`, supply an `"optionExplanations"` object mapping exact option strings to their explanations. For `text`, add a question-level `"explanation"` describing the solution. See the [Life Sciences example](examples/life-sciences.json).
+
+Session setup controls explanations by the learner's score. Full-credit explanations default off. Explanations for partial credit, zero credit, and “I don't know” default on. When enabled, feedback explains the selected choices and full-credit answers that have notes, or shows the worked solution for a text question. Deferred feedback keeps explanations in the session report.
