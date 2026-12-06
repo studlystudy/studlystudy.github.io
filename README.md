@@ -43,3 +43,13 @@ At session setup, choose the full pool or a sample of 10, 20, or 50 distinct que
 Prompts and choice labels accept Markdown, including emphasis, lists, and fenced code. Write inline TeX as `$x^2$` or `\(x^2\)`, and display equations as `$$\frac{a}{b}$$` or `\[\frac{a}{b}\]`. KaTeX renders TeX locally as MathML. Native presentation MathML such as `<math><msup><mi>x</mi><mn>2</mn></msup></math>` also works. Backticks display syntax literally.
 
 In JSON files, double each TeX backslash, for example `"prompt": "Simplify $\\frac{6}{8}$."`. In the editor, enter ordinary TeX. For multiple-select questions, each correct answer must match its option's source string, including formatting. Text-answer grading continues to compare the entered text with the stored answer strings.
+
+## Question charts
+
+Any question can include one optional `chart` object. Charts render locally on the card and in the session report, with an expandable table containing every exact value. In pool Settings, use **Optional chart → Chart JSON** to add or edit the same object.
+
+```json
+{"type":"bar","title":"Quiz attempts","xLabel":"Day","yLabel":"Attempts","data":[{"x":"Monday","y":6},{"x":"Tuesday","y":9}]}
+```
+
+Bar charts use string categories in file order and include zero on the value axis. Line and scatter charts take numeric x and y values on linear axes. Line charts connect points in file order. All three require a title, both axis labels and at least one data point. See [Reading charts](examples/chart-practice.json) for a median frequency distribution, a time series and a scatter plot.

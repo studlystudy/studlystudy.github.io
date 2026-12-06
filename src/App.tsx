@@ -1,3 +1,4 @@
+import { QuestionChart } from "./QuestionChart";
 import { RichText, RichAnswers } from "./RichText";
 import { PoolSettings } from "./PoolSettings";
 import { examples } from "./examples";
@@ -531,6 +532,7 @@ function Session({
             {report.map(({ question, response, unknown, score }) => (
               <li key={question.id}>
                 <RichText text={question.prompt} heading={3} />
+                <QuestionChart chart={question.chart} />
                 <div>
                   Your answer ·{" "}
                   {unknown ? (
@@ -617,6 +619,7 @@ function Session({
               ))}
             </div>
             <RichText text={q.prompt} heading={2} />
+            <QuestionChart chart={q.chart} />
             <p>
               {q.type === "choice"
                 ? "Choose one answer."

@@ -1,3 +1,4 @@
+import { QuestionChart } from "./QuestionChart";
 import { RichText } from "./RichText";
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -32,6 +33,9 @@ function QuestionEditor({
     original?.type ?? "choice",
   );
   const [prompt, setPrompt] = useState(original?.prompt ?? "");
+  const [chartSource, setChartSource] = useState(
+    original?.chart ? JSON.stringify(original.chart, null, 2) : "",
+  );
   const [fields, setFields] = useState(
     () => original?.fields.map((s) => makeRow(s)) ?? [],
   );
@@ -59,7 +63,20 @@ function QuestionEditor({
   const [busy, setBusy] = useState(false);
   async function save(e: FormEvent) {
     e.preventDefault();
-    const common = { id, type, prompt, fields: fields.map((f) => f.text) };
+    let chart: unknown;
+    try {
+      if (chartSource.trim()) chart = JSON.parse(chartSource);
+    } catch {
+      setError("Chart data must be valid JSON.");
+      return;
+    }
+    const common = {
+      id,
+      type,
+      prompt,
+      chart,
+      fields: fields.map((f) => f.text),
+    };
     const labels = rows.map((r) => r.text);
     const candidate =
       type === "choice"
@@ -113,6 +130,18 @@ function QuestionEditor({
             onChange={(e) => setPrompt(e.target.value)}
           />
         </label>
+        <details open={original?.chart ? true : undefined}>
+          <summary>Optional chart</summary>
+          <label>
+            Chart JSON
+            <textarea
+              rows={7}
+              value={chartSource}
+              onChange={(e) => setChartSource(e.target.value)}
+              placeholder='{"type":"bar","title":"Scores","xLabel":"Score","yLabel":"Count","data":[{"x":"10","y":3}]}'
+            />
+          </label>
+        </details>
         <label>
           Question type
           <select
@@ -350,6 +379,7 @@ function Browser({ pool }: { pool: Pool }) {
             {matches.map((q) => (
               <li key={q.id}>
                 <RichText text={q.prompt} heading={3} />
+                <QuestionChart chart={q.chart} />
                 <p>{[typeNames[q.type], ...q.fields].join(" · ")}</p>
                 {deleting?.id === q.id ? (
                   <>

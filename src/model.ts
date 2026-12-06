@@ -1,7 +1,23 @@
 import { z } from "zod";
 const label = z.string().trim().min(1);
 const unique = (values: string[]) => new Set(values).size === values.length;
+const numeric = z.number().finite();
+const axes = { title: label, xLabel: label, yLabel: label };
+export const chartSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...axes,
+    type: z.literal("bar"),
+    data: z.array(z.object({ x: label, y: numeric })).min(1),
+  }),
+  z.object({
+    ...axes,
+    type: z.enum(["line", "scatter"]),
+    data: z.array(z.object({ x: numeric, y: numeric })).min(1),
+  }),
+]);
+export type ChartSpec = z.infer<typeof chartSchema>;
 const common = {
+  chart: chartSchema.optional(),
   id: label,
   prompt: label,
   fields: z.array(label).refine(unique, "Duplicate field").default([]),

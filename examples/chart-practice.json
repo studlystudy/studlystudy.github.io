@@ -1,0 +1,151 @@
+{
+  "name": "Reading charts",
+  "questions": [
+    {
+      "id": "median-frequency",
+      "type": "text",
+      "prompt": "Find the median using the frequencies shown.",
+      "fields": [
+        "Median",
+        "Descriptive statistics"
+      ],
+      "chart": {
+        "type": "bar",
+        "title": "Twelve observations",
+        "xLabel": "Observation",
+        "yLabel": "Frequency",
+        "data": [
+          {
+            "x": "26",
+            "y": 1
+          },
+          {
+            "x": "35",
+            "y": 2
+          },
+          {
+            "x": "38",
+            "y": 1
+          },
+          {
+            "x": "40",
+            "y": 1
+          },
+          {
+            "x": "51",
+            "y": 1
+          },
+          {
+            "x": "54",
+            "y": 1
+          },
+          {
+            "x": "55",
+            "y": 1
+          },
+          {
+            "x": "63",
+            "y": 1
+          },
+          {
+            "x": "65",
+            "y": 1
+          },
+          {
+            "x": "67",
+            "y": 1
+          },
+          {
+            "x": "68",
+            "y": 1
+          }
+        ]
+      },
+      "answers": [
+        "52.5",
+        "105/2"
+      ]
+    },
+    {
+      "id": "line-change",
+      "type": "text",
+      "prompt": "How many centimeters did the level rise from hour 1 to hour 4? Enter a number.",
+      "fields": [
+        "Change",
+        "Line charts"
+      ],
+      "chart": {
+        "type": "line",
+        "title": "Water level after rainfall",
+        "xLabel": "Hours since noon",
+        "yLabel": "Water level (cm)",
+        "data": [
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 4,
+            "y": 11
+          }
+        ]
+      },
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "id": "scatter",
+      "type": "text",
+      "prompt": "How many sessions lasted at least 30 minutes and scored above 80?",
+      "fields": [
+        "Scatter plots",
+        "Counting"
+      ],
+      "chart": {
+        "type": "scatter",
+        "title": "Six practice sessions",
+        "xLabel": "Minutes practiced",
+        "yLabel": "Score (%)",
+        "data": [
+          {
+            "x": 10,
+            "y": 65
+          },
+          {
+            "x": 20,
+            "y": 80
+          },
+          {
+            "x": 30,
+            "y": 78
+          },
+          {
+            "x": 30,
+            "y": 86
+          },
+          {
+            "x": 40,
+            "y": 92
+          },
+          {
+            "x": 50,
+            "y": 88
+          }
+        ]
+      },
+      "answers": [
+        "3",
+        "three"
+      ]
+    }
+  ]
+}
