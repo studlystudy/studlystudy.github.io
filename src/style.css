@@ -649,6 +649,11 @@ input {
   overflow-x: auto;
   overflow-wrap: anywhere;
 }
+.option > .rich-text {
+  flex: 1;
+  overflow-y: hidden;
+  padding-block: 0.15em;
+}
 .rich-text[aria-level="2"] {
   font-size: 1.65rem;
   font-weight: 730;
