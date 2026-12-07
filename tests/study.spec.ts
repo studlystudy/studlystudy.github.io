@@ -291,3 +291,23 @@ test("render Markdown, TeX and native MathML while scoring the original option",
   await card.getByRole("button", { name: "Finish session" }).click();
   await expect(page.locator(".report mfrac")).toHaveCount(3);
 });
+
+test("star, switch, and clear the currently studying pool", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const hero = page.locator(".hero");
+  const star = (name: string) =>
+    page.getByRole("button", { name: "Star " + name, exact: true });
+  await star("Earth & Space").click();
+  await expect(hero.getByRole("heading")).toHaveText("Earth & Space");
+  await page.reload();
+  await expect(star("Earth & Space")).toHaveAttribute("aria-pressed", "true");
+  await star("Life Sciences").click();
+  await expect(star("Earth & Space")).toHaveAttribute("aria-pressed", "false");
+  await expect(hero.getByRole("link")).toHaveAttribute("href", "#/study/1");
+  await star("Life Sciences").click();
+  await expect(
+    hero.getByText("Star a pool below to keep it here."),
+  ).toBeVisible();
+});

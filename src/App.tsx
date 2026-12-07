@@ -32,6 +32,7 @@ import {
   FileJson,
   Shuffle,
   Settings,
+  Star,
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { db, importFile } from "./db";
@@ -104,9 +105,27 @@ function Dashboard({
   attempts: Attempt[];
 }) {
   const [filter, setFilter] = useState("");
-  const featured =
-    pools.find((p) => p.id === "1" && p.questions.length) ??
-    pools.find((p) => p.questions.length);
+  const key = "studly.currentPool";
+  const [starredId, setStarredId] = useState(() => localStorage.getItem(key));
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (
+        event.storageArea === localStorage &&
+        (event.key === key || event.key === null)
+      ) {
+        setStarredId(localStorage.getItem(key));
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  const current = pools.find((p) => p.id === starredId);
+  function toggleStar(id: string) {
+    const next = localStorage.getItem(key) === id ? null : id;
+    if (next === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, next);
+    setStarredId(next);
+  }
   return (
     <>
       <div className="title">
@@ -118,29 +137,41 @@ function Dashboard({
           </Link>
         </Button>
       </div>
-      {featured && (
-        <section className="hero">
-          <div>
-            <span className="kicker">
-              <BookOpen size={15} /> FEATURED POOL
-            </span>
-            <h2>{featured.name}</h2>
-            <p>
-              {featured.questions.length}{" "}
-              {featured.questions.length === 1 ? "question" : "questions"}{" "}
-              <b>·</b>{" "}
-              {new Set(featured.questions.flatMap((q) => q.fields)).size} fields
-            </p>
-            <Button asChild>
-              <Link to={"/study/" + featured.id}>
-                <Play size={15} fill="currentColor" />
-                Start studying
-              </Link>
-            </Button>
-          </div>
-          <Art hero theme={0} />
-        </section>
-      )}
+      <section className="hero">
+        <div>
+          <span className="kicker">
+            <BookOpen size={15} /> CURRENTLY STUDYING
+          </span>
+          {current ? (
+            <>
+              <h2>{current.name}</h2>
+              <p>
+                {current.questions.length}{" "}
+                {current.questions.length === 1 ? "question" : "questions"}{" "}
+                <b>·</b>{" "}
+                {new Set(current.questions.flatMap((q) => q.fields)).size}{" "}
+                fields
+              </p>
+              <Button asChild>
+                <Link
+                  to={
+                    (current.questions.length ? "/study/" : "/pool/") +
+                    current.id
+                  }
+                >
+                  <Play size={15} fill="currentColor" />
+                  {current.questions.length
+                    ? "Start studying"
+                    : "Add questions"}
+                </Link>
+              </Button>
+            </>
+          ) : (
+            <p>Star a pool below to keep it here.</p>
+          )}
+        </div>
+        <Art hero theme={0} />
+      </section>
       <Metrics pools={pools} attempts={attempts} />
       <div className="section-head">
         <h2>Your pools</h2>
@@ -161,7 +192,27 @@ function Dashboard({
             <article className="pool" key={p.id}>
               <Art theme={p.theme} />
               <div className="pool-info">
-                <h3>{p.name}</h3>
+                <div className="pool-heading">
+                  <h3>{p.name}</h3>
+                  <button
+                    className="pool-star"
+                    type="button"
+                    aria-label={"Star " + p.name}
+                    aria-pressed={current?.id === p.id}
+                    title={
+                      current?.id === p.id
+                        ? "Remove from Currently studying"
+                        : "Set as Currently studying"
+                    }
+                    onClick={() => toggleStar(p.id)}
+                  >
+                    <Star
+                      aria-hidden="true"
+                      size={20}
+                      fill={current?.id === p.id ? "currentColor" : "none"}
+                    />
+                  </button>
+                </div>
                 <p>
                   <Layers size={15} />
                   {p.questions.length}{" "}

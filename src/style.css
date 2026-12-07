@@ -742,3 +742,6 @@ input {
 .answer-explanation{margin-block:1rem;padding:.75rem 1rem;background:#f6f3fc;border-radius:.5rem}
 .answer-explanation h4,.answer-explanation>div>.rich-text:first-child:not(:last-child){font-weight:650}
 .answer-explanation>div{margin-top:.5rem}
+.pool-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.pool-star{display:grid;place-items:center;flex:0 0 44px;min-height:44px;border-radius:8px;color:#625d70;cursor:pointer}
+.pool-star:hover,.pool-star[aria-pressed="true"]{background:#f0eaff;color:#6241bf}
