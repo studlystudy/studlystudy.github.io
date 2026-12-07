@@ -28,7 +28,12 @@ export function TagCharts({
     const p = point(i, r);
     return p.x + "," + p.y;
   };
-  const rates = group.map((t) => (t.attempts ? t.correct / t.attempts : null));
+  const measured = group.flatMap((tag, i) => {
+    if (!tag.attempts) return [];
+    const rate = tag.correct / tag.attempts;
+    return [{ field: tag.field, rate, ...point(i, 105 * rate) }];
+  });
+  const Outline = measured.length > 2 ? "polygon" : "polyline";
   return (
     <section className="panel tag-charts">
       <h2>Accuracy and coverage by tag</h2>
@@ -91,25 +96,19 @@ export function TagCharts({
                   </g>
                 );
               })}
-              {rates.every((r) => r !== null) && (
-                <polygon
-                  points={rates.map((r, i) => coords(i, r! * 105)).join(" ")}
+              {measured.length >= 2 && (
+                <Outline
+                  points={measured.map(p => p.x + "," + p.y).join(" ")}
                   stroke="#6844db"
                   strokeWidth="2"
-                  fill="#6844db22"
+                  fill={measured.length > 2 ? "#6844db22" : "none"}
                 />
               )}
-              {rates.map((r, i) => {
-                if (r === null) return null;
-                const p = point(i, 105 * r);
-                return (
-                  <circle key={i} cx={p.x} cy={p.y} r="4" fill="#6844db">
-                    <title>
-                      {group[i].field + " · " + Math.round(r * 100) + "%"}
-                    </title>
-                  </circle>
-                );
-              })}
+              {measured.map(p => (
+                <circle key={p.field} cx={p.x} cy={p.y} r="4" fill="#6844db">
+                  <title>{p.field + " · " + Math.round(p.rate * 100) + "%"}</title>
+                </circle>
+              ))}
             </svg>
             <figcaption>Outer ring · 100% correct</figcaption>
           </figure>
