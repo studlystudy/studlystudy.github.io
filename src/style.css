@@ -752,3 +752,4 @@ input {
 @media(max-width:650px){.tag-layout{grid-template-columns:1fr;gap:.25rem}.tag-layout svg{max-width:265px}}
 .site-footer{max-width:1100px;margin:0 auto;padding:0 1.5rem 2rem;font-size:.9rem;color:#625d70}
 .site-footer details{max-width:62ch;margin-bottom:.75rem}.site-footer summary{cursor:pointer}.site-footer a{text-decoration:underline}
+.tag-sort { display: block; margin-top: .75rem; }

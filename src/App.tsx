@@ -10,6 +10,7 @@ import {
   HashRouter,
   Link,
   NavLink,
+  Navigate,
   Routes,
   Route,
   useParams,
@@ -858,12 +859,25 @@ function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   );
 }
 function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
-  const [id, setId] = useState(
-    () =>
-      pools.find((p) => p.id === localStorage.getItem(currentPoolKey))?.id ??
-      "",
-  );
+  const [params, setParams] = useSearchParams();
+  const id = params.get("pool");
   const pool = pools.find((p) => p.id === id);
+  // Resolve the initial default once so Back restores the original selection
+  // even if the starred pool changes later. An empty value means all pools.
+  if (id === null || (id !== "" && !pool)) {
+    const next = new URLSearchParams(params);
+    const starredId = localStorage.getItem(currentPoolKey);
+    next.set(
+      "pool",
+      id === null && pools.some((p) => p.id === starredId) ? starredId! : "",
+    );
+    return (
+      <Navigate replace to={{ pathname: "/stats", search: next.toString() }} />
+    );
+  }
+  const sortParam = params.get("sort");
+  const tagSort =
+    sortParam === "least" || sortParam === "most" ? sortParam : "name";
   const rows = attempts.filter((a) => !id || a.pool === id);
   return (
     <>
@@ -875,7 +889,14 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
       <section className="panel">
         <label>
           Pool{" "}
-          <select value={id} onChange={(e) => setId(e.target.value)}>
+          <select
+            value={id}
+            onChange={(e) => {
+              const next = new URLSearchParams(params);
+              next.set("pool", e.target.value);
+              setParams(next);
+            }}
+          >
             <option value="">All pools</option>
             {pools.map((p) => (
               <option key={p.id} value={p.id}>
@@ -884,8 +905,28 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
             ))}
           </select>
         </label>
+        {pool && (
+          <label className="tag-sort">
+            Sort tags by{" "}
+            <select
+              value={tagSort}
+              onChange={(e) => {
+                const next = new URLSearchParams(params);
+                if (e.target.value === "name") next.delete("sort");
+                else next.set("sort", e.target.value);
+                setParams(next);
+              }}
+            >
+              <option value="name">Tag name (A–Z)</option>
+              <option value="least">Least complete first</option>
+              <option value="most">Most complete first</option>
+            </select>
+          </label>
+        )}
       </section>
-      {pool && <TagCharts key={pool.id} pool={pool} attempts={rows} />}
+      {pool && (
+        <TagCharts key={pool.id} pool={pool} attempts={rows} sort={tagSort} />
+      )}
       <SessionTrend attempts={rows} />
       <section className="panel">
         <h2>Field proficiency</h2>
@@ -972,10 +1013,26 @@ function Main() {
         )}
       </main>
       <footer className="site-footer">
-        <details><summary>How Studly stores your data</summary>
-          <p>Studly saves question pools and study history in this browser using IndexedDB. It also remembers your starred pool and study preferences on this device and caches app files for offline use. Clearing this site’s data in your browser removes these records. You can export your question pools from Settings first.</p>
+        <details>
+          <summary>How Studly stores your data</summary>
+          <p>
+            Studly saves question pools and study history in this browser using
+            IndexedDB. It also remembers your starred pool and study preferences
+            on this device and caches app files for offline use. Clearing this
+            site’s data in your browser removes these records. You can export
+            your question pools from Settings first.
+          </p>
         </details>
-        <p>© 2026 Athan Clark · <a href="https://github.com/studlystudy/studlystudy.github.io/blob/master/LICENSE">GPLv3</a> · <a href="https://github.com/studlystudy/studlystudy.github.io">Source code</a></p>
+        <p>
+          © 2026 Athan Clark ·{" "}
+          <a href="https://github.com/studlystudy/studlystudy.github.io/blob/master/LICENSE">
+            GPLv3
+          </a>{" "}
+          ·{" "}
+          <a href="https://github.com/studlystudy/studlystudy.github.io">
+            Source code
+          </a>
+        </p>
       </footer>
     </>
   );

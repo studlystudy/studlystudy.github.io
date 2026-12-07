@@ -351,7 +351,7 @@ function Browser({ pool }: { pool: Pool }) {
     const next = new URLSearchParams(params);
     if (value) next.set("q", value);
     else next.delete("q");
-    setParams(next, { replace: true, preventScrollReset: true });
+    setParams(next, { preventScrollReset: true });
   }
   const [editor, setEditor] = useState<Question | null | undefined>();
   const [deleting, setDeleting] = useState<Question | null>(null);

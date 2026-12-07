@@ -311,3 +311,34 @@ test("star, switch, and clear the currently studying pool", async ({
     hero.getByText("Star a pool below to keep it here."),
   ).toBeVisible();
 });
+
+test("Back and Forward restore statistics pools and question filters", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Star Life Sciences", exact: true })
+    .click();
+  await page.getByRole("link", { name: "Statistics" }).click();
+  const pool = page.getByLabel("Pool", { exact: true });
+  await expect(pool).toHaveValue("1");
+  await pool.selectOption("");
+  await pool.selectOption("2");
+  const tag = page.locator(".tag-layout li a").first();
+  await tag.click();
+  const tagUrl = page.url();
+  await page.getByLabel("Search questions").fill("planet");
+  await page.goBack();
+  await expect(page).toHaveURL(tagUrl);
+  await expect(page.getByLabel("Search questions")).toHaveValue("");
+  await page.goBack();
+  await expect(pool).toHaveValue("2");
+  await page.reload();
+  await expect(pool).toHaveValue("2");
+  await page.goBack();
+  await expect(pool).toHaveValue("");
+  await page.goBack();
+  await expect(pool).toHaveValue("1");
+  await page.goForward();
+  await expect(pool).toHaveValue("");
+});

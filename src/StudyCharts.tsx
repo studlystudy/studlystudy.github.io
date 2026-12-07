@@ -4,9 +4,11 @@ import { poolTagStats, sessionStats } from "./statistics";
 export function TagCharts({
   pool,
   attempts,
+  sort = "name",
 }: {
   pool: Pool;
   attempts: Attempt[];
+  sort?: "name" | "least" | "most";
 }) {
   const tags = poolTagStats(pool, attempts);
   if (!tags.length)
@@ -16,6 +18,15 @@ export function TagCharts({
     encodeURIComponent(pool.id) +
     "?" +
     new URLSearchParams({ tag });
+  const list = tags.map((tag, index) => ({ tag, index }));
+  if (sort !== "name") {
+    list.sort(({ tag: a }, { tag: b }) => {
+      if (!a.available || !b.available)
+        return Number(!a.available) - Number(!b.available);
+      const difference = a.seen / a.available - b.seen / b.available;
+      return sort === "least" ? difference : -difference;
+    });
+  }
   const labelStep = Math.ceil(tags.length / 16);
   const point = (i: number, r: number) => {
     const angle = (2 * Math.PI * i) / tags.length - Math.PI / 2;
@@ -108,7 +119,7 @@ export function TagCharts({
           </figure>
         )}
         <ul>
-          {tags.map((t, i) => (
+          {list.map(({ tag: t, index: i }) => (
             <li key={t.field}>
               <a className="back" href={tagHref(t.field)}>
                 <strong>
@@ -134,7 +145,8 @@ export function TagCharts({
                     max={t.available}
                   />
                   <div>
-                    {t.seen} / {t.available} questions practiced
+                    {t.seen} / {t.available} questions practiced ·{" "}
+                    {Math.round((100 * t.seen) / t.available)}% complete
                   </div>
                 </>
               ) : (
