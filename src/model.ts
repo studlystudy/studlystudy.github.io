@@ -140,6 +140,7 @@ export interface Pool {
   theme: number;
 }
 export interface Attempt {
+  sessionId?: string;
   id: string;
   pool: string;
   question: string;

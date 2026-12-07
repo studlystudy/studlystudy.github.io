@@ -1,3 +1,4 @@
+import { TagCharts, SessionTrend } from "./StudyCharts";
 import { AnswerExplanation } from "./AnswerExplanation";
 import { QuestionChart } from "./QuestionChart";
 import { RichText, RichAnswers } from "./RichText";
@@ -97,6 +98,7 @@ function Metrics({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
     </div>
   );
 }
+const currentPoolKey = "studly.currentPool";
 function Dashboard({
   pools,
   attempts,
@@ -105,7 +107,7 @@ function Dashboard({
   attempts: Attempt[];
 }) {
   const [filter, setFilter] = useState("");
-  const key = "studly.currentPool";
+  const key = currentPoolKey;
   const [starredId, setStarredId] = useState(() => localStorage.getItem(key));
   useEffect(() => {
     function sync(event: StorageEvent) {
@@ -488,6 +490,7 @@ function Session({
   config,
   onRestart,
 }: StudyProps & { config: SessionConfig; onRestart: () => void }) {
+  const [sessionId] = useState(() => crypto.randomUUID());
   const [adaptive, setAdaptive] = useState(
     () => localStorage.getItem("adaptive") === "true",
   );
@@ -541,6 +544,7 @@ function Session({
     try {
       const score = unknown ? 0 : grade(q, selected);
       await db.attempts.add({
+        sessionId,
         id: crypto.randomUUID(),
         pool: pool.id,
         question: q.id,
@@ -825,7 +829,12 @@ function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   );
 }
 function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
-  const [id, setId] = useState("");
+  const [id, setId] = useState(
+    () =>
+      pools.find((p) => p.id === localStorage.getItem(currentPoolKey))?.id ??
+      "",
+  );
+  const pool = pools.find((p) => p.id === id);
   const rows = attempts.filter((a) => !id || a.pool === id);
   return (
     <>
@@ -846,6 +855,10 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
             ))}
           </select>
         </label>
+      </section>
+      {pool && <TagCharts key={pool.id} pool={pool} attempts={rows} />}
+      <SessionTrend attempts={rows} />
+      <section className="panel">
         <h2>Field proficiency</h2>
         {rows.length === 0 && (
           <p>Submit an answer to see your proficiency here.</p>
