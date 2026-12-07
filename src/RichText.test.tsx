@@ -22,3 +22,17 @@ it("supports display math and removes active imported markup",()=>{
   expect(root.querySelector('math[display="block"] msup')).toBeTruthy();
   expect(root.querySelector("img,script,[onerror]")).toBeNull();
 });
+
+it("preserves Markdown table headers, math, and numeric column alignment", () => {
+  const table = render([
+    "| Step $h$ | Forward difference |",
+    "| :--- | ---: |",
+    "| 1 | 49 |",
+    "| 0.001 | 42.007 |",
+  ].join("\n")).querySelector("table")!;
+  expect(table.tHead?.rows[0].cells).toHaveLength(2);
+  expect(table.tHead?.querySelector("math")).toBeTruthy();
+  const lastValue = table.tBodies[0].rows[1].cells[1];
+  expect(lastValue.textContent).toBe("42.007");
+  expect(lastValue.getAttribute("align")).toBe("right");
+});

@@ -685,6 +685,32 @@ input {
   padding-left: 1.5em;
   list-style: revert;
 }
+.rich-text table {
+  border-collapse: collapse;
+  margin-block: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.rich-text th,
+.rich-text td {
+  border: 1px solid #d6d0e1;
+  padding: 0.45rem 0.75rem;
+  vertical-align: middle;
+}
+.rich-text th {
+  background: #f0edf7;
+  font-weight: 650;
+}
+.rich-text :is(th, td):not([align]) {
+  text-align: start;
+}
+.rich-text tbody tr:nth-child(even) {
+  background: #faf9fc;
+}
 .rich-text code {
   background: #f1eef6;
   border-radius: 3px;
