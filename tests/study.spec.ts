@@ -320,7 +320,7 @@ test("Back and Forward restore statistics pools and question filters", async ({
     .getByRole("button", { name: "Star Life Sciences", exact: true })
     .click();
   await page.getByRole("link", { name: "Statistics" }).click();
-  const pool = page.getByLabel("Pool", { exact: true });
+  const pool = page.getByRole("combobox", { name: "Pool", exact: true });
   await expect(pool).toHaveValue("1");
   await pool.selectOption("");
   await pool.selectOption("2");
@@ -346,9 +346,15 @@ test("Back and Forward restore statistics pools and question filters", async ({
 test("save a custom pool cover and keep it after reloading", async ({page})=>{
   await page.goto("/#/pool/1");
   await page.getByText("Pool appearance",{exact:true}).click();
-  await page.getByLabel("Icon",{exact:true}).selectOption("Calculator");
-  await page.getByLabel("Background pattern").selectOption("Dots");
-  await page.getByLabel("Color theme").selectOption("Sky");
+  await page
+    .getByRole("combobox", { name: "Icon", exact: true })
+    .selectOption("Calculator");
+  await page
+    .getByRole("combobox", { name: "Background pattern", exact: true })
+    .selectOption("Dots");
+  await page
+    .getByRole("combobox", { name: "Color theme", exact: true })
+    .selectOption("Sky");
   await expect(page.locator(".appearance-settings .color-Sky.pattern-Dots svg")).toHaveClass(/calculator/);
   await page.getByRole("button",{name:"Save appearance"}).click();
   await expect(page.locator(".appearance-settings[open]")).toHaveCount(0);
