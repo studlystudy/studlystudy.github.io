@@ -1,3 +1,4 @@
+import { AppearanceSettings, appearanceFor } from "./PoolAppearance";
 import { QuestionChart } from "./QuestionChart";
 import { RichText } from "./RichText";
 import { useState, type FormEvent } from "react";
@@ -330,8 +331,15 @@ function QuestionEditor({
 }
 function exportPool(pool: Pool) {
   const body =
-    JSON.stringify({ name: pool.name, questions: pool.questions }, null, 2) +
-    "\n";
+    JSON.stringify(
+      {
+        name: pool.name,
+        questions: pool.questions,
+        appearance: appearanceFor(pool),
+      },
+      null,
+      2,
+    ) + "\n";
   const url = URL.createObjectURL(
     new Blob([body], { type: "application/json" }),
   );
@@ -384,6 +392,12 @@ function Browser({ pool }: { pool: Pool }) {
           Export JSON
         </Button>
       </div>
+      {editor === undefined && (
+        <AppearanceSettings
+          key={JSON.stringify(appearanceFor(pool))}
+          pool={pool}
+        />
+      )}
       {editor !== undefined ? (
         <QuestionEditor
           poolId={pool.id}

@@ -342,3 +342,18 @@ test("Back and Forward restore statistics pools and question filters", async ({
   await page.goForward();
   await expect(pool).toHaveValue("");
 });
+
+test("save a custom pool cover and keep it after reloading", async ({page})=>{
+  await page.goto("/#/pool/1");
+  await page.getByText("Pool appearance",{exact:true}).click();
+  await page.getByLabel("Icon",{exact:true}).selectOption("Calculator");
+  await page.getByLabel("Background pattern").selectOption("Dots");
+  await page.getByLabel("Color theme").selectOption("Sky");
+  await expect(page.locator(".appearance-settings .color-Sky.pattern-Dots svg")).toHaveClass(/calculator/);
+  await page.getByRole("button",{name:"Save appearance"}).click();
+  await expect(page.locator(".appearance-settings[open]")).toHaveCount(0);
+  await page.goto("/");
+  await page.reload();
+  const card=page.locator("article").filter({has:page.getByRole("heading",{name:"Life Sciences"})});
+  await expect(card.locator(".color-Sky.pattern-Dots svg")).toHaveClass(/calculator/);
+});

@@ -1,3 +1,4 @@
+import { PoolCover, appearanceFor } from "./PoolAppearance";
 import { filterQuestions } from "./questionFilter";
 import { TagCharts, SessionTrend } from "./StudyCharts";
 import { AnswerExplanation } from "./AnswerExplanation";
@@ -23,9 +24,6 @@ import {
   LayoutGrid,
   Upload,
   BookOpen,
-  Orbit,
-  Dna,
-  Shapes,
   Play,
   Check,
   Target,
@@ -48,33 +46,6 @@ import {
   type Attempt,
   type Question,
 } from "./model";
-const Glyphs = [Dna, Orbit, Shapes];
-function Art({ theme, hero = false }: { theme: number; hero?: boolean }) {
-  const Glyph = Glyphs[theme % 3];
-  return (
-    <div
-      aria-hidden="true"
-      className={hero ? "hero-art" : "cover t" + (theme % 3)}
-    >
-      {hero ? (
-        <div className="desk">
-          <i />
-          <i />
-          <div className="paper">
-            <span>✳</span>
-            <div className="paper-lines" />
-            <b>✦</b>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="rings" />
-          <Glyph className="glyph" strokeWidth={1.25} />
-        </>
-      )}
-    </div>
-  );
-}
 function Metrics({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   const metrics = [
     [LibraryBig, pools.length, "Question pools"],
@@ -175,7 +146,21 @@ function Dashboard({
             <p>Star a pool below to keep it here.</p>
           )}
         </div>
-        <Art hero theme={0} />
+        <div className="hero-art" aria-hidden="true">
+          <div className="desk">
+            <i />
+            <i />
+            <div className="paper">
+              {current ? (
+                <PoolCover appearance={appearanceFor(current)} />
+              ) : (
+                <span>✳</span>
+              )}
+              <div className="paper-lines" />
+              <b>✦</b>
+            </div>
+          </div>
+        </div>
       </section>
       <Metrics pools={pools} attempts={attempts} />
       <div className="section-head">
@@ -195,7 +180,7 @@ function Dashboard({
           .filter((p) => p.name.toLowerCase().includes(filter.toLowerCase()))
           .map((p) => (
             <article className="pool" key={p.id}>
-              <Art theme={p.theme} />
+              <PoolCover appearance={appearanceFor(p)} />
               <div className="pool-info">
                 <div className="pool-heading">
                   <h3>{p.name}</h3>

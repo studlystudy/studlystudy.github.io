@@ -277,15 +277,15 @@ h3 {
   background: var(--bg);
   color: var(--ink);
 }
-.t0 {
+.color-Lavender {
   --bg: #ded2f6;
   --ink: #634b92;
 }
-.t1 {
+.color-Seafoam {
   --bg: #c9e2df;
   --ink: #355e61;
 }
-.t2 {
+.color-Apricot {
   --bg: #f7d8bc;
   --ink: #905b42;
 }
@@ -301,10 +301,10 @@ h3 {
   );
   transform: rotate(-22deg);
 }
-.t1 .rings {
+.pattern-Waves .rings {
   transform: rotate(32deg);
 }
-.t2 .rings {
+.pattern-Stripes .rings {
   background: repeating-linear-gradient(
     55deg,
     transparent 0 15px,
@@ -753,3 +753,14 @@ input {
 .site-footer{max-width:1100px;margin:0 auto;padding:0 1.5rem 2rem;font-size:.9rem;color:#625d70}
 .site-footer details{max-width:62ch;margin-bottom:.75rem}.site-footer summary{cursor:pointer}.site-footer a{text-decoration:underline}
 .tag-sort { display: block; margin-top: .75rem; }
+.color-Sky{--bg:#cfe2fa;--ink:#395c89}
+.color-Rose{--bg:#f4d3de;--ink:#844760}
+.color-Sage{--bg:#d9e8c9;--ink:#526943}
+.pattern-Dots .rings{background:radial-gradient(currentColor 2px,transparent 2px);background-size:14px 14px;transform:none}
+.pattern-Solid .rings{display:none}
+.paper .cover{width:100%;height:100%;border-radius:inherit}
+.appearance-settings summary{cursor:pointer;font-weight:650}
+.appearance-settings form{display:grid;gap:1rem;margin-top:1rem}
+.appearance-settings .cover{height:116px;border-radius:10px}
+.appearance-settings fieldset{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end}
+.appearance-settings label{display:grid;gap:.25rem}

@@ -46,6 +46,7 @@ export async function importFile(
       );
     const pool: Pool = {
       id: old?.id ?? crypto.randomUUID(),
+      appearance: old ? old.appearance : parsed.appearance,
       theme: old?.theme ?? (await db.pools.count()) % 3,
       name: old?.name ?? (name.trim() || parsed.name || "Imported pool"),
       questions:

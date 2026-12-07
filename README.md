@@ -79,3 +79,5 @@ Copyright © 2026 Athan Clark. Studly is distributed under the [GNU General Publ
 Run `npm run build:offline` and share **dist-offline/studly.html**. Open that file directly in a browser with JavaScript and IndexedDB enabled. Scripts, styles, the icon, and downloadable example pools are embedded. The first launch works without internet or a local server. The source-code and license links point to GitHub.
 
 The file starts a separate local library. To share a personal pool, export its JSON from the hosted app and import it into the offline copy. Browser storage belongs to the browser and may depend on the file’s location, so export important pools before moving the file or clearing site data. The regular `npm run build` command still produces the Pages PWA in `dist/`.
+
+Open **Settings → Pool appearance** to preview and save an icon, background pattern, and color theme. The cover appears in the library and on the starred pool’s card. Exported pool JSON includes its appearance. Importing as a new pool restores it; appending or replacing questions keeps the destination pool’s appearance.

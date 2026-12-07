@@ -126,8 +126,24 @@ export const question = z
         message: "Correct answers must match options",
       });
   });
+export const appearanceSchema = z.object({
+  icon: z.enum([
+    "DNA",
+    "Orbit",
+    "Shapes",
+    "Book",
+    "Calculator",
+    "Globe",
+    "Music",
+    "Flask",
+  ]),
+  pattern: z.enum(["Rings", "Waves", "Stripes", "Dots", "Solid"]),
+  color: z.enum(["Lavender", "Seafoam", "Apricot", "Sky", "Rose", "Sage"]),
+});
+export type Appearance = z.infer<typeof appearanceSchema>;
 export const poolFile = z.object({
   name: label.optional(),
+  appearance: appearanceSchema.optional(),
   questions: z
     .array(question)
     .refine((q) => unique(q.map((x) => x.id)), "Question IDs must be unique"),
@@ -138,6 +154,7 @@ export interface Pool {
   name: string;
   questions: Question[];
   theme: number;
+  appearance?: Appearance;
 }
 export interface Attempt {
   sessionId?: string;
