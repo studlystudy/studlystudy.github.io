@@ -8,7 +8,7 @@ export function TagCharts({
 }: {
   pool: Pool;
   attempts: Attempt[];
-  sort?: "name" | "least" | "most";
+  sort?: "name" | "least" | "most" | "least-competent" | "most-competent";
 }) {
   const tags = poolTagStats(pool, attempts);
   if (!tags.length)
@@ -20,11 +20,17 @@ export function TagCharts({
     new URLSearchParams({ tag });
   const list = tags.map((tag, index) => ({ tag, index }));
   if (sort !== "name") {
+    const competence = sort === "least-competent" || sort === "most-competent";
+    const ascending = sort === "least" || sort === "least-competent";
     list.sort(({ tag: a }, { tag: b }) => {
-      if (!a.available || !b.available)
-        return Number(!a.available) - Number(!b.available);
-      const difference = a.seen / a.available - b.seen / b.available;
-      return sort === "least" ? difference : -difference;
+      const totalA = competence ? a.attempts : a.available;
+      const totalB = competence ? b.attempts : b.available;
+      if (!totalA || !totalB) return Number(!totalA) - Number(!totalB);
+      // Successes / attempts orders tags exactly like successes / failures,
+      // including perfect records, without dividing by zero failures.
+      const difference = (competence ? a.correct : a.seen) / totalA
+                       - (competence ? b.correct : b.seen) / totalB;
+      return ascending ? difference : -difference;
     });
   }
   const labelStep = Math.ceil(tags.length / 16);

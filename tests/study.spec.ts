@@ -363,3 +363,24 @@ test("save a custom pool cover and keep it after reloading", async ({page})=>{
   const card=page.locator("article").filter({has:page.getByRole("heading",{name:"Life Sciences"})});
   await expect(card.locator(".color-Sky.pattern-Dots svg")).toHaveClass(/calculator/);
 });
+
+test("statistics remembers each pool's last chosen tag order", async ({page})=>{
+  await page.goto("/#/stats?pool=1");
+  const pool=page.getByRole("combobox",{name:"Pool",exact:true});
+  const sort=page.getByRole("combobox",{name:"Sort tags by"});
+  await expect(sort).toHaveValue("name");
+  await sort.selectOption("least");
+  await pool.selectOption("2");
+  await expect(sort).toHaveValue("name");
+  await sort.selectOption("most");
+  await pool.selectOption("1");
+  await expect(sort).toHaveValue("least");
+  await sort.selectOption("name");
+  await page.goBack();
+  await expect(sort).toHaveValue("least");
+  await page.goto("/#/stats?pool=1");
+  await expect(sort).toHaveValue("name");
+  await pool.selectOption("2");
+  await page.reload();
+  await expect(sort).toHaveValue("most");
+});

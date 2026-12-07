@@ -90,3 +90,12 @@ it.each(["least", "most"] as const)(
     );
   },
 );
+
+it.each(["least-competent","most-competent"] as const)("orders %s by attempt outcomes and puts unseen tags last",sort=>{
+  const custom={...pool,questions:pool.questions.slice(0,4)};
+  const attempts=["A","A","B","C","C"].map((field,i)=>({id:String(i),pool:pool.id,question:field,fields:[field],score:[1,.5,1,0,0][i],time:i}));
+  const root=document.createElement("div");
+  root.innerHTML=renderToStaticMarkup(<TagCharts pool={custom} attempts={attempts} sort={sort}/>);
+  expect([...root.querySelectorAll("li strong")].map(el=>el.textContent)).toEqual(
+    sort==="least-competent"?["3. C","1. A","2. B","4. D"]:["2. B","1. A","3. C","4. D"]);
+});

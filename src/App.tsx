@@ -843,26 +843,29 @@ function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
     </p>
   );
 }
+function normalizeTagSort(value: string | null) {
+  return value === "least" || value === "most" || value === "least-competent" || value === "most-competent" ? value : "name";
+}
+function rememberedTagSort(poolId: string) {
+  return normalizeTagSort(localStorage.getItem("studly.tagSort." + poolId));
+}
 function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   const [params, setParams] = useSearchParams();
   const id = params.get("pool");
   const pool = pools.find((p) => p.id === id);
-  // Resolve the initial default once so Back restores the original selection
-  // even if the starred pool changes later. An empty value means all pools.
-  if (id === null || (id !== "" && !pool)) {
-    const next = new URLSearchParams(params);
-    const starredId = localStorage.getItem(currentPoolKey);
-    next.set(
-      "pool",
-      id === null && pools.some((p) => p.id === starredId) ? starredId! : "",
-    );
-    return (
-      <Navigate replace to={{ pathname: "/stats", search: next.toString() }} />
-    );
-  }
   const sortParam = params.get("sort");
-  const tagSort =
-    sortParam === "least" || sortParam === "most" ? sortParam : "name";
+  // Pin both defaults into this history entry before the preferences can change.
+  if (id === null || (id !== "" && !pool) || (pool && sortParam === null)) {
+    const next = new URLSearchParams(params);
+    const target = id === null
+      ? pools.find(p => p.id === localStorage.getItem(currentPoolKey))
+      : pool;
+    next.set("pool", target?.id ?? "");
+    if (!target) next.delete("sort");
+    else if (sortParam === null) next.set("sort", rememberedTagSort(target.id));
+    return <Navigate replace to={{ pathname: "/stats", search: next.toString() }} />;
+  }
+  const tagSort = normalizeTagSort(sortParam);
   const rows = attempts.filter((a) => !id || a.pool === id);
   return (
     <>
@@ -879,6 +882,8 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
             onChange={(e) => {
               const next = new URLSearchParams(params);
               next.set("pool", e.target.value);
+              if (e.target.value) next.set("sort", rememberedTagSort(e.target.value));
+              else next.delete("sort");
               setParams(next);
             }}
           >
@@ -897,14 +902,16 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
               value={tagSort}
               onChange={(e) => {
                 const next = new URLSearchParams(params);
-                if (e.target.value === "name") next.delete("sort");
-                else next.set("sort", e.target.value);
+                localStorage.setItem("studly.tagSort." + pool.id, e.target.value);
+                next.set("sort", e.target.value);
                 setParams(next);
               }}
             >
               <option value="name">Tag name (A–Z)</option>
               <option value="least">Least complete first</option>
               <option value="most">Most complete first</option>
+              <option value="least-competent">Least competent first</option>
+              <option value="most-competent">Most competent first</option>
             </select>
           </label>
         )}
