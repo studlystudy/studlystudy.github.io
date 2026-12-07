@@ -26,3 +26,13 @@ it.each([1, 2, 3, 8])("connects measured radar points with %i attempted tags", c
     expect(outline?.getAttribute("points")).toBe(points.join(" "));
   }
 });
+
+it("shows every tag together in a large pool", () => {
+  const fields = Array.from({length: 96}, (_, i) => "Tag " + (i + 1));
+  const large = {...pool, questions: [{...pool.questions[0], fields}]};
+  const root = document.createElement("div");
+  root.innerHTML = renderToStaticMarkup(<TagCharts pool={large} attempts={[]}/>);
+  expect(root.querySelectorAll("svg line")).toHaveLength(96);
+  expect(root.querySelectorAll("li")).toHaveLength(96);
+  expect(root.querySelectorAll("svg text").length).toBeLessThan(96);
+});

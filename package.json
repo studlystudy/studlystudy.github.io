@@ -1,6 +1,8 @@
 {
   "name": "studly-study",
   "private": true,
+  "license": "GPL-3.0-only",
+  "author": "Athan Clark",
   "type": "module",
   "scripts": {
     "dev": "vite",

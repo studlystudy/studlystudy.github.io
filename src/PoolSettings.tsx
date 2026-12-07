@@ -1,17 +1,13 @@
 import { QuestionChart } from "./QuestionChart";
 import { RichText } from "./RichText";
 import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Download, Plus } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { changeQuestion } from "./db";
 import { question, type Pool, type Question } from "./model";
 
-const typeNames = {
-  choice: "Multiple choice",
-  select: "Multiple select",
-  text: "Text answer",
-};
+import { filterQuestions, typeNames } from "./questionFilter";
 const makeRow = (
   text = "",
   credit = "0",
@@ -348,17 +344,20 @@ function exportPool(pool: Pool) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function Browser({ pool }: { pool: Pool }) {
-  const [filter, setFilter] = useState("");
+  const [params, setParams] = useSearchParams();
+  const tag = params.get("tag");
+  const filter = params.get("q") ?? "";
+  function setFilter(value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set("q", value);
+    else next.delete("q");
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
   const [editor, setEditor] = useState<Question | null | undefined>();
   const [deleting, setDeleting] = useState<Question | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const query = filter.trim().toLowerCase();
-  const matches = pool.questions.filter((q) =>
-    [q.prompt, typeNames[q.type], ...q.fields].some((s) =>
-      s.toLowerCase().includes(query),
-    ),
-  );
+  const matches = filterQuestions(pool.questions, params);
   async function remove(q: Question) {
     setBusy(true);
     setError("");
@@ -394,7 +393,7 @@ function Browser({ pool }: { pool: Pool }) {
       ) : (
         <section className="panel browser">
           <div className="section-head">
-            <h2>Questions ({pool.questions.length})</h2>
+            <h2>Questions ({matches.length})</h2>
             <Button
               onClick={() => {
                 setDeleting(null);
@@ -405,6 +404,21 @@ function Browser({ pool }: { pool: Pool }) {
               Add question
             </Button>
           </div>
+          {tag !== null && (
+            <p>
+              Tag · <strong>{tag}</strong>{" "}
+              <button
+                className="back"
+                onClick={() => {
+                  const next = new URLSearchParams(params);
+                  next.delete("tag");
+                  setParams(next);
+                }}
+              >
+                Clear tag
+              </button>
+            </p>
+          )}
           <label className="filter">
             Search questions
             <input
@@ -414,6 +428,20 @@ function Browser({ pool }: { pool: Pool }) {
               onChange={(e) => setFilter(e.target.value)}
             />
           </label>
+          {matches.length > 0 ? (
+            <Button asChild>
+              <Link
+                to={{
+                  pathname: "/study/" + pool.id,
+                  search: params.toString(),
+                }}
+              >
+                Study these ({matches.length})
+              </Link>
+            </Button>
+          ) : (
+            <Button disabled>Study these (0)</Button>
+          )}
           {error && <p role="alert">{error}</p>}
           {!matches.length && (
             <p>

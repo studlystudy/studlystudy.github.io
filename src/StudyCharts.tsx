@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Pool, Attempt } from "./model";
 import { poolTagStats, sessionStats } from "./statistics";
 
@@ -10,25 +9,23 @@ export function TagCharts({
   attempts: Attempt[];
 }) {
   const tags = poolTagStats(pool, attempts);
-  const [page, setPage] = useState(0);
   if (!tags.length)
     return <p>This pool has no tagged questions or attempts yet.</p>;
-  const pages = Math.ceil(tags.length / 8);
-  const current = Math.min(page, pages - 1);
-  const start = Math.floor((current * tags.length) / pages);
-  const group = tags.slice(
-    start,
-    Math.floor(((current + 1) * tags.length) / pages),
-  );
+  const tagHref = (tag: string) =>
+    "#/pool/" +
+    encodeURIComponent(pool.id) +
+    "?" +
+    new URLSearchParams({ tag });
+  const labelStep = Math.ceil(tags.length / 16);
   const point = (i: number, r: number) => {
-    const angle = (2 * Math.PI * i) / group.length - Math.PI / 2;
+    const angle = (2 * Math.PI * i) / tags.length - Math.PI / 2;
     return { x: 150 + r * Math.cos(angle), y: 145 + r * Math.sin(angle) };
   };
   const coords = (i: number, r: number) => {
     const p = point(i, r);
     return p.x + "," + p.y;
   };
-  const measured = group.flatMap((tag, i) => {
+  const measured = tags.flatMap((tag, i) => {
     if (!tag.attempts) return [];
     const rate = tag.correct / tag.attempts;
     return [{ field: tag.field, rate, ...point(i, 105 * rate) }];
@@ -41,48 +38,32 @@ export function TagCharts({
         Accuracy counts full-credit answers out of all attempts. Coverage counts
         distinct questions attempted in the current pool.
       </p>
-      {pages > 1 && (
-        <div className="actions">
-          <button
-            className="btn outline"
-            disabled={!current}
-            onClick={() => setPage(current - 1)}
-          >
-            Previous tags
-          </button>
-          <span>
-            {current + 1} / {pages}
-          </span>
-          <button
-            className="btn outline"
-            disabled={current === pages - 1}
-            onClick={() => setPage(current + 1)}
-          >
-            Next tags
-          </button>
-        </div>
-      )}
       <div className="tag-layout">
-        {group.length >= 3 && (
+        {tags.length >= 3 && (
           <figure>
             <svg
               viewBox="0 0 300 290"
-              role="img"
+              role="group"
               aria-label="Tag accuracy radar. The center is zero percent and the outer ring is 100 percent. Values and tag names are listed below."
             >
               {[0.25, 0.5, 0.75, 1].map((r) => (
                 <polygon
                   key={r}
-                  points={group.map((_, i) => coords(i, r * 105)).join(" ")}
+                  points={tags.map((_, i) => coords(i, r * 105)).join(" ")}
                   fill="none"
                   stroke="#ddd8e9"
                 />
               ))}
-              {group.map((t, i) => {
+              {tags.map((t, i) => {
                 const p = point(i, 105),
                   label = point(i, 124);
                 return (
-                  <g key={t.field}>
+                  <a
+                    key={t.field}
+                    href={tagHref(t.field)}
+                    aria-label={"Browse " + t.field + " questions"}
+                  >
+                    <title>{i + 1 + ". " + t.field}</title>
                     <line
                       x1="150"
                       y1="145"
@@ -90,36 +71,51 @@ export function TagCharts({
                       y2={p.y}
                       stroke="#ddd8e9"
                     />
-                    <text x={label.x} y={label.y + 5} textAnchor="middle">
-                      {start + i + 1}
-                    </text>
-                  </g>
+                    {i % labelStep === 0 && (
+                      <text x={label.x} y={label.y + 5} textAnchor="middle">
+                        {i + 1}
+                      </text>
+                    )}
+                  </a>
                 );
               })}
               {measured.length >= 2 && (
                 <Outline
-                  points={measured.map(p => p.x + "," + p.y).join(" ")}
+                  points={measured.map((p) => p.x + "," + p.y).join(" ")}
                   stroke="#6844db"
                   strokeWidth="2"
+                  pointerEvents="none"
                   fill={measured.length > 2 ? "#6844db22" : "none"}
                 />
               )}
-              {measured.map(p => (
-                <circle key={p.field} cx={p.x} cy={p.y} r="4" fill="#6844db">
-                  <title>{p.field + " · " + Math.round(p.rate * 100) + "%"}</title>
-                </circle>
+              {measured.map((p) => (
+                <a
+                  key={p.field}
+                  href={tagHref(p.field)}
+                  aria-label={"Browse " + p.field + " questions"}
+                >
+                  <circle cx={p.x} cy={p.y} r="4" fill="#6844db">
+                    <title>
+                      {p.field + " · " + Math.round(p.rate * 100) + "%"}
+                    </title>
+                  </circle>
+                </a>
               ))}
             </svg>
-            <figcaption>Outer ring · 100% correct</figcaption>
+            <figcaption>
+              {tags.length} tags · Outer ring · 100% correct
+            </figcaption>
           </figure>
         )}
         <ul>
-          {group.map((t, i) => (
+          {tags.map((t, i) => (
             <li key={t.field}>
-              <strong>
-                {group.length >= 3 && start + i + 1 + ". "}
-                {t.field}
-              </strong>
+              <a className="back" href={tagHref(t.field)}>
+                <strong>
+                  {tags.length >= 3 && i + 1 + ". "}
+                  {t.field}
+                </strong>
+              </a>
               <div>
                 {t.attempts
                   ? t.correct +

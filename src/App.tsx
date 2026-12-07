@@ -1,3 +1,4 @@
+import { filterQuestions } from "./questionFilter";
 import { TagCharts, SessionTrend } from "./StudyCharts";
 import { AnswerExplanation } from "./AnswerExplanation";
 import { QuestionChart } from "./QuestionChart";
@@ -13,6 +14,7 @@ import {
   Route,
   useParams,
   useNavigate,
+  useSearchParams,
 } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -383,7 +385,11 @@ function clockText(milliseconds: number) {
   const seconds = Math.max(0, Math.floor(milliseconds / 1000));
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
-function SessionSetup({ pool, attempts }: StudyProps) {
+function SessionSetup({
+  pool,
+  attempts,
+  selection,
+}: StudyProps & { selection?: string }) {
   const total = pool.questions.length;
   const [count, setCount] = useState(Math.min(10, total));
   const [explainCorrect, setExplainCorrect] = useState(false);
@@ -420,6 +426,7 @@ function SessionSetup({ pool, attempts }: StudyProps) {
         }}
       >
         <h2>Set up your session</h2>
+        {selection && <p>{selection}</p>}
         <label>
           Session size
           <select
@@ -433,7 +440,9 @@ function SessionSetup({ pool, attempts }: StudyProps) {
                   {n} questions
                 </option>
               ))}
-            <option value={total}>Full pool ({total})</option>
+            <option value={total}>
+              {selection ? "All matching questions" : "Full pool"} ({total})
+            </option>
           </select>
         </label>
         <label className="timer-toggle">
@@ -807,6 +816,25 @@ function Session({
 function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   const { id } = useParams();
   const pool = pools.find((p) => p.id === id);
+  const [params] = useSearchParams();
+  const tag = params.get("tag"),
+    query = params.get("q");
+  const selection = [tag && "Tag · " + tag, query && "Search · " + query]
+    .filter(Boolean)
+    .join(" / ");
+  const questions = pool ? filterQuestions(pool.questions, params) : [];
+  if (pool && selection && !questions.length)
+    return (
+      <p>
+        No matching questions.{" "}
+        <Link
+          className="back"
+          to={{ pathname: "/pool/" + pool.id, search: params.toString() }}
+        >
+          Browse questions
+        </Link>
+      </p>
+    );
   if (pool && !pool.questions.length)
     return (
       <p>
@@ -818,8 +846,9 @@ function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
     );
   return pool ? (
     <SessionSetup
-      key={JSON.stringify([id, pool.questions])}
-      pool={pool}
+      key={JSON.stringify([id, selection, questions])}
+      selection={selection}
+      pool={{ ...pool, questions }}
       attempts={attempts.filter((a) => a.pool === id)}
     />
   ) : (
@@ -942,6 +971,12 @@ function Main() {
           <p>Opening your library…</p>
         )}
       </main>
+      <footer className="site-footer">
+        <details><summary>How Studly stores your data</summary>
+          <p>Studly saves question pools and study history in this browser using IndexedDB. It also remembers your starred pool and study preferences on this device and caches app files for offline use. Clearing this site’s data in your browser removes these records. You can export your question pools from Settings first.</p>
+        </details>
+        <p>© 2026 Athan Clark · <a href="https://github.com/studlystudy/studlystudy.github.io/blob/master/LICENSE">GPLv3</a> · <a href="https://github.com/studlystudy/studlystudy.github.io">Source code</a></p>
+      </footer>
     </>
   );
 }
