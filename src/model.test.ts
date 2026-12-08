@@ -1,5 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
-import { question, poolFile, grade, draw, fieldStats } from "./model";
+import {
+  question,
+  poolFile,
+  grade,
+  draw,
+  eligibleQuestions,
+  fieldStats,
+} from "./model";
 import seeds from "./seeds.json";
 const pool = poolFile.parse(seeds[0]);
 describe("pool format and scoring", () => {
@@ -51,4 +58,27 @@ describe("pool format and scoring", () => {
       random.mockRestore();
     }
   });
+});
+
+it("limits unseen and missed schemes to matching questions and their latest scores", () => {
+  const [unseen, missed, recovered, outside] = pool.questions;
+  const attempt = (id: string, time: number, score: number) => ({
+    id: String(time),
+    time,
+    score,
+    question: id,
+    pool: "1",
+    fields: [],
+  });
+  const history = [
+    attempt(recovered.id, 4, 1),
+    attempt(recovered.id, 1, 0),
+    attempt(missed.id, 3, 0.5),
+    attempt(outside.id, 2, 0),
+  ];
+  const matching = [unseen, missed, recovered];
+  expect(eligibleQuestions(matching, history, "unseen")).toEqual([unseen]);
+  expect(eligibleQuestions(matching, history, "missed")).toEqual([missed]);
+  expect(eligibleQuestions([recovered], history, "unseen")).toEqual([]);
+  expect(eligibleQuestions(matching, history, "random")).toEqual(matching);
 });

@@ -32,7 +32,6 @@ import {
   Search,
   Plus,
   FileJson,
-  Shuffle,
   Settings,
   Star,
 } from "lucide-react";
@@ -40,6 +39,9 @@ import { Button } from "./components/ui/button";
 import { db, importFile } from "./db";
 import {
   grade,
+  selectionSchemes,
+  eligibleQuestions,
+  type SelectionScheme,
   draw,
   fieldStats,
   type Pool,
@@ -360,6 +362,8 @@ interface SessionAnswer {
   score: number;
 }
 interface SessionConfig {
+  questions: Question[];
+  scheme: SelectionScheme;
   explainCorrect: boolean;
   explainIncorrect: boolean;
   count: number;
@@ -376,8 +380,17 @@ function SessionSetup({
   attempts,
   selection,
 }: StudyProps & { selection?: string }) {
-  const total = pool.questions.length;
-  const [count, setCount] = useState(Math.min(10, total));
+  const schemeKey = "studly.selectionScheme." + pool.id;
+  const [scheme, setScheme] = useState<SelectionScheme>(() => {
+    const saved = localStorage.getItem(schemeKey);
+    if (saved && Object.hasOwn(selectionSchemes, saved))
+      return saved as SelectionScheme;
+    return localStorage.getItem("adaptive") === "true" ? "adaptive" : "random";
+  });
+  const eligible = eligibleQuestions(pool.questions, attempts, scheme);
+  const total = eligible.length;
+  const [size, setSize] = useState("10");
+  const count = size === "all" ? total : Math.min(Number(size), total);
   const [explainCorrect, setExplainCorrect] = useState(false);
   const [explainIncorrect, setExplainIncorrect] = useState(true);
   const [timed, setTimed] = useState(false);
@@ -402,7 +415,10 @@ function SessionSetup({
         className="panel form session-setup"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!count) return;
           setConfig({
+            questions: eligible,
+            scheme,
             explainCorrect,
             explainIncorrect,
             count,
@@ -414,10 +430,41 @@ function SessionSetup({
         <h2>Set up your session</h2>
         {selection && <p>{selection}</p>}
         <label>
+          Question selection
+          <select
+            value={scheme}
+            onChange={(e) => {
+              const next = e.target.value as SelectionScheme;
+              setScheme(next);
+              localStorage.setItem(schemeKey, next);
+            }}
+          >
+            {Object.entries(selectionSchemes).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {scheme === "missed" && (
+          <p>
+            Review questions whose latest answer earned less than full credit.
+          </p>
+        )}
+        {!total && (
+          <p role="status">
+            {scheme === "unseen"
+              ? "You’ve already attempted every matching question."
+              : "No matching questions to review."}{" "}
+            Choose another selection scheme to study.
+          </p>
+        )}
+        <label>
           Session size
           <select
-            value={count}
-            onChange={(e) => setCount(Number(e.target.value))}
+            disabled={!total}
+            value={count === total ? "all" : String(count)}
+            onChange={(e) => setSize(e.target.value)}
           >
             {[10, 20, 50]
               .filter((n) => n < total)
@@ -426,8 +473,11 @@ function SessionSetup({
                   {n} questions
                 </option>
               ))}
-            <option value={total}>
-              {selection ? "All matching questions" : "Full pool"} ({total})
+            <option value="all">
+              {selection || scheme === "unseen" || scheme === "missed"
+                ? "All matching questions"
+                : "Full pool"}{" "}
+              ({total})
             </option>
           </select>
         </label>
@@ -471,7 +521,7 @@ function SessionSetup({
             Show after incorrect or partially correct answers
           </label>
         </fieldset>
-        <Button>
+        <Button disabled={!total}>
           <Play size={16} />
           Start session
         </Button>
@@ -486,11 +536,8 @@ function Session({
   onRestart,
 }: StudyProps & { config: SessionConfig; onRestart: () => void }) {
   const [sessionId] = useState(() => crypto.randomUUID());
-  const [adaptive, setAdaptive] = useState(
-    () => localStorage.getItem("adaptive") === "true",
-  );
   const [q, setQ] = useState<Question>(() =>
-      draw(pool.questions, attempts, adaptive),
+      draw(config.questions, attempts, config.scheme === "adaptive"),
     ),
     [seen, setSeen] = useState([q.id]),
     [selected, setSelected] = useState<string[]>([]),
@@ -567,12 +614,12 @@ function Session({
       setDone(true);
       return;
     }
-    const available = pool.questions.filter((x) => !seen.includes(x.id));
+    const available = config.questions.filter((x) => !seen.includes(x.id));
     const started = Date.now();
     setNow(started);
     setCardStart(started);
     setAnsweredAt(undefined);
-    const item = draw(available, attempts, adaptive);
+    const item = draw(available, attempts, config.scheme === "adaptive");
     setSeen([...seen, item.id]);
     setQ(item);
     setSelected([]);
@@ -641,18 +688,6 @@ function Session({
       ) : (
         <>
           <div className="study-settings">
-            <label className="mode">
-              <Shuffle size={17} />
-              <input
-                type="checkbox"
-                checked={adaptive}
-                onChange={(e) => {
-                  setAdaptive(e.target.checked);
-                  localStorage.setItem("adaptive", String(e.target.checked));
-                }}
-              />
-              Prioritize weaker fields
-            </label>
             <label className="mode">
               <input
                 type="checkbox"
@@ -844,7 +879,12 @@ function Study({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   );
 }
 function normalizeTagSort(value: string | null) {
-  return value === "least" || value === "most" || value === "least-competent" || value === "most-competent" ? value : "name";
+  return value === "least" ||
+    value === "most" ||
+    value === "least-competent" ||
+    value === "most-competent"
+    ? value
+    : "name";
 }
 function rememberedTagSort(poolId: string) {
   return normalizeTagSort(localStorage.getItem("studly.tagSort." + poolId));
@@ -857,13 +897,16 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
   // Pin both defaults into this history entry before the preferences can change.
   if (id === null || (id !== "" && !pool) || (pool && sortParam === null)) {
     const next = new URLSearchParams(params);
-    const target = id === null
-      ? pools.find(p => p.id === localStorage.getItem(currentPoolKey))
-      : pool;
+    const target =
+      id === null
+        ? pools.find((p) => p.id === localStorage.getItem(currentPoolKey))
+        : pool;
     next.set("pool", target?.id ?? "");
     if (!target) next.delete("sort");
     else if (sortParam === null) next.set("sort", rememberedTagSort(target.id));
-    return <Navigate replace to={{ pathname: "/stats", search: next.toString() }} />;
+    return (
+      <Navigate replace to={{ pathname: "/stats", search: next.toString() }} />
+    );
   }
   const tagSort = normalizeTagSort(sortParam);
   const rows = attempts.filter((a) => !id || a.pool === id);
@@ -882,7 +925,8 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
             onChange={(e) => {
               const next = new URLSearchParams(params);
               next.set("pool", e.target.value);
-              if (e.target.value) next.set("sort", rememberedTagSort(e.target.value));
+              if (e.target.value)
+                next.set("sort", rememberedTagSort(e.target.value));
               else next.delete("sort");
               setParams(next);
             }}
@@ -902,7 +946,10 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
               value={tagSort}
               onChange={(e) => {
                 const next = new URLSearchParams(params);
-                localStorage.setItem("studly.tagSort." + pool.id, e.target.value);
+                localStorage.setItem(
+                  "studly.tagSort." + pool.id,
+                  e.target.value,
+                );
                 next.set("sort", e.target.value);
                 setParams(next);
               }}

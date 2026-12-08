@@ -279,7 +279,7 @@ function Pie({
         {slices.map((s, i) => (
           <li key={i}>
             <i aria-hidden="true" style={{ background: s.color }} />
-            {s.x} · {Number((100 * s.share).toFixed(1))}%
+            {s.x} · {chart.showPercentages ? Number((100 * s.share).toFixed(1)) + "%" : s.y}
           </li>
         ))}
       </ul>

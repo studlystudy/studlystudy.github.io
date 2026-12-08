@@ -42,6 +42,7 @@ export const chartSchema = z.discriminatedUnion("type", [
   z.object({
     title: label,
     type: z.literal("pie"),
+    showPercentages: z.boolean().optional(),
     data: z
       .array(z.object({ x: label, y: numeric.nonnegative() }))
       .min(1)
@@ -210,18 +211,45 @@ export function fieldStats(attempts: Attempt[]) {
     }
   return stats;
 }
+export const selectionSchemes = {
+  random: "Purely random",
+  unseen: "Unseen questions only",
+  missed: "Review missed questions",
+  adaptive: "Prioritize weaker fields",
+} as const;
+export type SelectionScheme = keyof typeof selectionSchemes;
+
+export function eligibleQuestions(
+  questions: Question[],
+  attempts: Attempt[],
+  scheme: SelectionScheme,
+) {
+  if (scheme === "random" || scheme === "adaptive") return questions;
+  const latest = new Map<string, Attempt>();
+  for (const attempt of attempts) {
+    const previous = latest.get(attempt.question);
+    if (!previous || attempt.time >= previous.time)
+      latest.set(attempt.question, attempt);
+  }
+  return questions.filter((q) => {
+    const last = latest.get(q.id);
+    return scheme === "unseen" ? !last : last !== undefined && last.score < 1;
+  });
+}
+
 export function draw(
   questions: Question[],
   attempts: Attempt[],
   adaptive: boolean,
 ) {
+  if (!adaptive) return questions[Math.floor(Math.random() * questions.length)];
   const stats = fieldStats(attempts);
   const weighted = questions.map((q) => {
     const weakness = q.fields.map((f) => {
       const s = stats.get(f);
       return s ? 1 - s.total / s.count : 0.5;
     });
-    return 1 + (adaptive && weakness.length ? 3 * Math.max(...weakness) : 0);
+    return 1 + (weakness.length ? 3 * Math.max(...weakness) : 0);
   });
   let value = Math.random() * weighted.reduce((a, b) => a + b, 0);
   return questions[weighted.findIndex((w) => (value -= w) < 0)] ?? questions[0];

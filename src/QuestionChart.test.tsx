@@ -95,3 +95,14 @@ it("validates normal parameters and supports either shaded tail", () => {
     );
   }
 });
+
+it("shows original pie values unless the author requests percentages", () => {
+  const spec = { type: "pie", title: "Votes", data: [{x: "Yes", y: 27}, {x: "No", y: 28}] };
+  for (const showPercentages of [undefined, false, true]) {
+    const chart = chartSchema.parse({...spec, showPercentages});
+    const element = document.createElement("div");
+    element.innerHTML = renderToStaticMarkup(<QuestionChart chart={chart}/>);
+    expect(element.querySelector("li")?.textContent).toBe(showPercentages ? "Yes · 49.1%" : "Yes · 27");
+    expect(element.querySelector("tbody tr")?.lastElementChild?.textContent).toBe("27");
+  }
+});

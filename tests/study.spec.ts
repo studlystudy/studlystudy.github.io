@@ -384,3 +384,21 @@ test("statistics remembers each pool's last chosen tag order", async ({page})=>{
   await page.reload();
   await expect(sort).toHaveValue("most");
 });
+
+test("selection scheme persists per pool and unseen sessions shrink after an attempt", async ({page})=>{
+  await page.goto("/#/study/2");
+  const scheme=page.getByRole("combobox",{name:"Question selection"});
+  await scheme.selectOption("unseen");
+  await page.getByRole("button",{name:"Start session"}).click();
+  await page.getByRole("button",{name:"I don't know"}).click();
+  await expect(page.getByText("0% credit")).toBeVisible();
+  await page.reload();
+  await expect(scheme).toHaveValue("unseen");
+  await expect(page.getByRole("option",{name:"All matching questions (3)"})).toHaveCount(1);
+  await scheme.selectOption("missed");
+  await expect(page.getByRole("option",{name:"All matching questions (1)"})).toHaveCount(1);
+  await page.goto("/#/study/1");
+  await expect(scheme).toHaveValue("random");
+  await page.goto("/#/study/2");
+  await expect(scheme).toHaveValue("missed");
+});

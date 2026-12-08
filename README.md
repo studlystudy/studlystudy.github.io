@@ -56,7 +56,7 @@ Bar charts use string categories in file order and include zero on the value axi
 
 **Box-and-whisker** charts use `type: "box"`, a title, and both axis labels. Each data row names a group and supplies its five-number summary, for example `{"x":"North","min":2,"q1":6,"median":10,"q3":14,"max":21}`. Whiskers extend to the supplied minimum and maximum. All groups share the same numeric scale.
 
-**Pie** charts use `type: "pie"`, a title, and category/value pairs such as `{"x":"Walking","y":12}` in the data array. Values must be nonnegative with at least one positive value. The legend shows percentages and the data table gives original values.
+**Pie** charts use `type: "pie"`, a title, and category/value pairs such as `{"x":"Walking","y":12}` in the data array. Values must be nonnegative with at least one positive value. The legend shows the supplied values by default so students can calculate percentages themselves. Set `"showPercentages": true` inside the chart object to display each slice’s percentage of the whole pie. The data table always gives the original values.
 
 **Normal distributions** use `type: "normal"`, a title, an x-axis label, a mean, and a positive standard deviation. The visible curve spans four standard deviations on either side of the mean. Optional shading uses x-axis units. Supply both bounds for an interval, only `from` for a right tail, or only `to` for a left tail.
 
@@ -81,3 +81,5 @@ Run `npm run build:offline` and share **dist-offline/studly.html**. Open that fi
 The file starts a separate local library. To share a personal pool, export its JSON from the hosted app and import it into the offline copy. Browser storage belongs to the browser and may depend on the file’s location, so export important pools before moving the file or clearing site data. The regular `npm run build` command still produces the Pages PWA in `dist/`.
 
 Open **Settings → Pool appearance** to preview and save an icon, background pattern, and color theme. The cover appears in the library and on the starred pool’s card. Exported pool JSON includes its appearance. Importing as a new pool restores it; appending or replacing questions keeps the destination pool’s appearance.
+
+**Question selection** in session setup is saved per pool and also applies to tag-filtered practice. Choose purely random, unseen questions only, review missed questions, or prioritize weaker fields. Unseen means no submitted attempt in that pool. Review includes questions whose latest submission earned less than full credit, including “I don’t know.” Session sizes use the eligible count and each session draws without replacement.
