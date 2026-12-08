@@ -106,3 +106,15 @@ it("shows original pie values unless the author requests percentages", () => {
     expect(element.querySelector("tbody tr")?.lastElementChild?.textContent).toBe("27");
   }
 });
+
+it("labels both shaded cutoffs at their positions on the normal curve", () => {
+  const chart = chartSchema.parse({
+    type: "normal", title: "Scores", xLabel: "Score", mean: 50, standardDeviation: 4,
+    shade: { from: 38, to: 62 },
+  });
+  const element = document.createElement("div");
+  element.innerHTML = renderToStaticMarkup(<QuestionChart chart={chart} />);
+  for (const [value, x] of [["38", "81"], ["62", "339"]]) {
+    expect(element.querySelector(`svg text[x="${x}"]`)?.textContent).toBe(value);
+  }
+});

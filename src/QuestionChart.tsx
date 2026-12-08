@@ -310,6 +310,11 @@ function Normal({
     shade?.to === undefined
       ? 4
       : Math.min(4, (shade.to - mean) / standardDeviation);
+  const boundaries = [shade?.from, shade?.to].flatMap((value) => {
+    if (value === undefined) return [];
+    const z = (value - mean) / standardDeviation;
+    return z >= -4 && z <= 4 ? [{ value, z }] : [];
+  });
   return (
     <div className="chart-scroll">
       <svg role="img" aria-labelledby={titleId} viewBox="0 0 420 215">
@@ -348,6 +353,21 @@ function Normal({
           stroke="#6844db"
           strokeWidth="2.5"
         />
+        {shade && from < to && (
+          <line x1={x(from)} x2={x(to)} y1={base} y2={base}
+            stroke="#513497" strokeWidth="3" />
+        )}
+        {boundaries.map(({ value, z }, index) => {
+          const labelY = base - (index === 0 ? 22 : 44);
+          return (
+            <g key={index}>
+              <line x1={x(z)} x2={x(z)} y1={labelY + 3} y2={base}
+                stroke="#513497" strokeDasharray="3 2" />
+              <text x={x(z)} y={labelY} textAnchor="middle" stroke="white"
+                strokeWidth="3" paintOrder="stroke">{value}</text>
+            </g>
+          );
+        })}
         {[-4, -2, 0, 2, 4].map((z) => (
           <g key={z}>
             <line
