@@ -89,3 +89,22 @@ export async function changeQuestion(
     await db.pools.update(poolId, { questions: pool.questions });
   });
 }
+
+export async function deletePool(poolId: string) {
+  await db.transaction("rw", db.pools, db.attempts, async () => {
+    await db.attempts.where("pool").equals(poolId).delete();
+    await db.pools.delete(poolId);
+  });
+  localStorage.removeItem("studly.selectionScheme." + poolId);
+  localStorage.removeItem("studly.tagSort." + poolId);
+  if (localStorage.getItem("studly.currentPool") === poolId)
+    localStorage.removeItem("studly.currentPool");
+}
+
+export function saveAttempt(attempt: Attempt) {
+  return db.transaction("rw", db.pools, db.attempts, async () => {
+    if (!(await db.pools.where("id").equals(attempt.pool).count()))
+      throw new Error("Pool no longer exists.");
+    return db.attempts.add(attempt);
+  });
+}

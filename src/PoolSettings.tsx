@@ -2,10 +2,10 @@ import { AppearanceSettings, appearanceFor } from "./PoolAppearance";
 import { QuestionChart } from "./QuestionChart";
 import { RichText } from "./RichText";
 import { useState, type FormEvent } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Download, Plus } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Download, Plus, Trash2 } from "lucide-react";
 import { Button } from "./components/ui/button";
-import { changeQuestion } from "./db";
+import { changeQuestion, deletePool } from "./db";
 import { question, type Pool, type Question } from "./model";
 
 import { filterQuestions, typeNames } from "./questionFilter";
@@ -352,6 +352,7 @@ function exportPool(pool: Pool) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function Browser({ pool }: { pool: Pool }) {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tag = params.get("tag");
   const filter = params.get("q") ?? "";
@@ -366,6 +367,19 @@ function Browser({ pool }: { pool: Pool }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const matches = filterQuestions(pool.questions, params);
+  async function removePool() {
+    if (!window.confirm(`Permanently delete “${pool.name}”, all its questions, and its study history?`))
+      return;
+    setBusy(true);
+    setError("");
+    try {
+      await deletePool(pool.id);
+      navigate("/", { replace: true });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not delete the pool.");
+      setBusy(false);
+    }
+  }
   async function remove(q: Question) {
     setBusy(true);
     setError("");
@@ -406,6 +420,9 @@ function Browser({ pool }: { pool: Pool }) {
         />
       ) : (
         <section className="panel browser">
+          <Button variant="outline" disabled={busy} onClick={removePool}>
+            <Trash2 size={16} /> Delete pool
+          </Button>
           <div className="section-head">
             <h2>Questions ({matches.length})</h2>
             <Button

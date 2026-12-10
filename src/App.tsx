@@ -36,7 +36,7 @@ import {
   Star,
 } from "lucide-react";
 import { Button } from "./components/ui/button";
-import { db, importFile } from "./db";
+import { db, importFile, saveAttempt } from "./db";
 import {
   grade,
   selectionSchemes,
@@ -585,7 +585,7 @@ function Session({
     setError("");
     try {
       const score = unknown ? 0 : grade(q, selected);
-      await db.attempts.add({
+      await saveAttempt({
         sessionId,
         id: crypto.randomUUID(),
         pool: pool.id,
