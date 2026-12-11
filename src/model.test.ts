@@ -79,6 +79,7 @@ it("limits unseen and missed schemes to matching questions and their latest scor
   const matching = [unseen, missed, recovered];
   expect(eligibleQuestions(matching, history, "unseen")).toEqual([unseen]);
   expect(eligibleQuestions(matching, history, "missed")).toEqual([missed]);
+  expect(eligibleQuestions(matching, history, "everMissed")).toEqual([missed, recovered]);
   expect(eligibleQuestions([recovered], history, "unseen")).toEqual([]);
   expect(eligibleQuestions(matching, history, "random")).toEqual(matching);
 });

@@ -214,7 +214,8 @@ export function fieldStats(attempts: Attempt[]) {
 export const selectionSchemes = {
   random: "Purely random",
   unseen: "Unseen questions only",
-  missed: "Review missed questions",
+  missed: "Missed on latest attempt",
+  everMissed: "Missed on any attempt",
   adaptive: "Prioritize weaker fields",
 } as const;
 export type SelectionScheme = keyof typeof selectionSchemes;
@@ -225,6 +226,10 @@ export function eligibleQuestions(
   scheme: SelectionScheme,
 ) {
   if (scheme === "random" || scheme === "adaptive") return questions;
+  if (scheme === "everMissed") {
+    const missed = new Set(attempts.filter((a) => a.score < 1).map((a) => a.question));
+    return questions.filter((q) => missed.has(q.id));
+  }
   const latest = new Map<string, Attempt>();
   for (const attempt of attempts) {
     const previous = latest.get(attempt.question);

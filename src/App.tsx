@@ -451,11 +451,16 @@ function SessionSetup({
             Review questions whose latest answer earned less than full credit.
           </p>
         )}
+        {scheme === "everMissed" && (
+          <p>Includes questions you missed even if you later answered correctly.</p>
+        )}
         {!total && (
           <p role="status">
             {scheme === "unseen"
               ? "You’ve already attempted every matching question."
-              : "No matching questions to review."}{" "}
+              : scheme === "missed"
+                ? "No latest attempts to review. To revisit earlier misses, choose “Missed on any attempt”."
+                : "No matching questions to review."}{" "}
             Choose another selection scheme to study.
           </p>
         )}
@@ -474,7 +479,7 @@ function SessionSetup({
                 </option>
               ))}
             <option value="all">
-              {selection || scheme === "unseen" || scheme === "missed"
+              {selection || scheme === "unseen" || scheme === "missed" || scheme === "everMissed"
                 ? "All matching questions"
                 : "Full pool"}{" "}
               ({total})
