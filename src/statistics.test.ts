@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { poolTagStats, sessionStats } from "./statistics";
+import { exportAttempts, poolTagStats, sessionStats } from "./statistics";
 import { type Pool, type Attempt } from "./model";
 const pool: Pool = {
   id: "p",
@@ -34,5 +34,19 @@ it("orders sessions, includes partial credit and leaves legacy attempts ungroupe
   expect(sessionStats([...attempts, { ...attempts[1], time: 4 }])).toEqual([
     { id: "s1", start: 1, count: 1, credit: 0 },
     { id: "s2", start: 2, count: 2, credit: 1 },
+  ]);
+});
+
+it("exports retries in order and distinguishes saved responses from older scores", () => {
+  const snapshot = { ...pool.questions[0], prompt: "Original prompt" };
+  const result = exportAttempts([pool], [
+    { ...attempts[0], response: ["1"], questionSnapshot: snapshot },
+    attempts[1],
+    { ...attempts[2], unknown: true, question: "removed" },
+  ]);
+  expect(result.attempts).toMatchObject([
+    { responseStatus: "dontKnow", response: [], question: null },
+    { responseStatus: "notRecorded", response: null, score: 0.5, questionSource: "currentPool" },
+    { response: ["1"], question: snapshot, questionSource: "atSubmission" },
   ]);
 });

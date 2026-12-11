@@ -1,3 +1,4 @@
+import { downloadJson } from "./downloadJson";
 import { AppearanceSettings, appearanceFor } from "./PoolAppearance";
 import { QuestionChart } from "./QuestionChart";
 import { RichText } from "./RichText";
@@ -330,26 +331,12 @@ function QuestionEditor({
   );
 }
 function exportPool(pool: Pool) {
-  const body =
-    JSON.stringify(
-      {
-        name: pool.name,
-        questions: pool.questions,
-        appearance: appearanceFor(pool),
-      },
-      null,
-      2,
-    ) + "\n";
-  const url = URL.createObjectURL(
-    new Blob([body], { type: "application/json" }),
-  );
-  const a = document.createElement("a");
-  a.href = url;
-  a.download =
-    (pool.name.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "") ||
-      "question-pool") + ".json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const name = pool.name.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "") || "question-pool";
+  downloadJson(name + ".json", {
+    name: pool.name,
+    questions: pool.questions,
+    appearance: appearanceFor(pool),
+  });
 }
 function Browser({ pool }: { pool: Pool }) {
   const navigate = useNavigate();

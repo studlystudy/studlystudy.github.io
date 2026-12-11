@@ -158,6 +158,8 @@ export interface Pool {
   appearance?: Appearance;
 }
 export interface Attempt {
+  response?: string[];
+  questionSnapshot?: Question;
   sessionId?: string;
   id: string;
   pool: string;

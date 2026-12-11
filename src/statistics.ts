@@ -60,3 +60,31 @@ export function sessionStats(attempts: Attempt[]) {
     (a, b) => a.start - b.start || a.id.localeCompare(b.id),
   );
 }
+
+export function exportAttempts(pools: Pool[], attempts: Attempt[]) {
+  const library = new Map(pools.map(pool => [pool.id, {
+    name: pool.name,
+    questions: new Map(pool.questions.map(q => [q.id, q])),
+  }]));
+  return {
+    version: 1,
+    attempts: [...attempts].sort((a, b) => a.time - b.time).map(a => {
+      const pool = library.get(a.pool);
+      const question = a.questionSnapshot ?? pool?.questions.get(a.question);
+      return {
+        attemptId: a.id,
+        sessionId: a.sessionId ?? null,
+        answeredAt: new Date(a.time).toISOString(),
+        poolId: a.pool,
+        poolName: pool?.name ?? null,
+        questionId: a.question,
+        fields: a.fields,
+        score: a.score,
+        responseStatus: a.unknown ? "dontKnow" : a.response ? "answered" : "notRecorded",
+        response: a.unknown ? [] : a.response ?? null,
+        questionSource: a.questionSnapshot ? "atSubmission" : question ? "currentPool" : "unavailable",
+        question: question ?? null,
+      };
+    }),
+  };
+}

@@ -1,3 +1,5 @@
+import { downloadJson } from "./downloadJson";
+import { exportAttempts } from "./statistics";
 import { PoolCover, appearanceFor } from "./PoolAppearance";
 import { filterQuestions } from "./questionFilter";
 import { TagCharts, SessionTrend } from "./StudyCharts";
@@ -591,6 +593,8 @@ function Session({
     try {
       const score = unknown ? 0 : grade(q, selected);
       await saveAttempt({
+        response: unknown ? [] : selected,
+        questionSnapshot: q,
         sessionId,
         id: crypto.randomUUID(),
         pool: pool.id,
@@ -944,6 +948,11 @@ function Stats({ pools, attempts }: { pools: Pool[]; attempts: Attempt[] }) {
             ))}
           </select>
         </label>
+        <Button variant="outline" disabled={!rows.length} onClick={() =>
+          downloadJson("studly-answer-history.json", exportAttempts(pools, rows))
+        }>
+          Export answer history (JSON)
+        </Button>
         {pool && (
           <label className="tag-sort">
             Sort tags by{" "}
